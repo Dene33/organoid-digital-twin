@@ -1,12 +1,12 @@
-"""Automated truth audit: verify every key quantitative claim in paper/main.tex and paper/supp.tex
-against the frozen summary-only JSON snapshots in data/.
+"""Automated truth & readability audit: verify every quantitative claim in paper/main.tex and
+paper/supp.tex against the frozen summary-only JSON snapshots in data/, AND assert zero
+internal repo codenames leak into Abstract, Introduction, Results, or Discussion.
 
-Modeled on biocomputing/scripts/film/numbers_check.py. Exits 0 iff 100% of assertions pass.
+Exits 0 iff 100% of assertions pass.
 """
 from __future__ import annotations
 
 import json
-import re
 import sys
 from pathlib import Path
 
@@ -27,6 +27,9 @@ def main() -> int:
     t_s4 = (PAPER / "table_s4_card19.tex").read_text()
     all_tex = "\n".join([main_tex, supp_tex, t_s1, t_s2, t_s4])
 
+    # Isolate narrative main text (Abstract + Intro + Results + Discussion, strictly before Methods)
+    prose_before_methods = main_tex.split(r"\section{Methods}")[0]
+
     checks: list[tuple[str, bool, str]] = []
 
     def check(label: str, cond: bool, detail: str = "") -> None:
@@ -36,7 +39,22 @@ def main() -> int:
         check(label, needle in text, f"expected '{needle}'")
 
     # ------------------------------------------------------------------
-    # 1. Integrity & forbidden hype phrase checks
+    # 1. Zero repo-jargon leak in Abstract / Intro / Results / Discussion
+    # ------------------------------------------------------------------
+    jargon_tokens = [
+        "b2_a6_mid", "rev_mir_05", "fs8_v2", "V-app2-confirm", "V-app1-confirm",
+        "V-tier1-b2", "V-app4a", "V-app4b", "on_auc_a7", "po_auc_a7", "ret_z_shift",
+        "legacy_bar_065", "gpu_20k", "knees_0.45", "payload_20kg", "fs369", "fs437",
+        "2A_primary_and_stdp", "1A_confirmed", "ee_gt10", "ie_ratio", "thin-targets",
+    ]
+    for tok in jargon_tokens:
+        escaped = tok.replace("_", "\\_")
+        check(f"no_jargon_in_prose_{tok}",
+              (tok not in prose_before_methods) and (escaped not in prose_before_methods),
+              f"internal repo token '{tok}' leaked into main narrative prose")
+
+    # ------------------------------------------------------------------
+    # 2. Integrity & required disclosures
     # ------------------------------------------------------------------
     low_main = main_tex.lower()
     check("no_hype_independently_validated_claim",
@@ -46,7 +64,7 @@ def main() -> int:
           "first of its kind" not in low_main,
           "must not claim first of its kind")
     check("no_hype_publicly_preregistered",
-          "publicly pre-registered" not in low_main or "not claimed as publicly pre-registered" in low_main,
+          "publicly pre-registered" not in low_main,
           "must not claim publicly pre-registered")
     check("honest_local_commit_phrase",
           "c1b174a" in main_tex and "without an external public timestamp" in main_tex,
@@ -65,7 +83,7 @@ def main() -> int:
           "must include AI Assistance Disclosure")
 
     # ------------------------------------------------------------------
-    # 2. Calibration card & hold-out (card.json, stage2ab_bracket, stage2c_holdout, fs437)
+    # 3. Calibration card & hold-out (card.json, stage2ab_bracket, stage2c_holdout, fs437)
     # ------------------------------------------------------------------
     card = load("card.json")
     s2ab = load("stage2ab_bracket.json")
@@ -76,7 +94,7 @@ def main() -> int:
     check("v1_card_6_of_13",
           v1_ver["inside"] == 6 and v1_ver["of"] == 19 and len(v1_ver["unread"]) == 6,
           f"got {v1_ver}")
-    has_in(main_tex, "6/13", "main_mentions_v1_6_of_13")
+    has_in(main_tex, "6 of 13", "main_mentions_v1_6_of_13")
 
     s0_in = s2ab["cards"]["b2_a6_mid"]["seed0"]["inside"]
     s1_in = s2ab["cards"]["b2_a6_mid"]["seed1"]["inside"]
@@ -90,19 +108,21 @@ def main() -> int:
           round(u_vals["join_ms"]) == 467 and round(u_vals["local_share"], 3) == 0.604 and round(u_vals["same_fast"], 3) == 0.879,
           f"got join={u_vals['join_ms']}, local={u_vals['local_share']}, same_fast={u_vals['same_fast']}")
     has_in(main_tex, "467", "main_join_ms_467")
-    has_in(main_tex, "0.604", "main_local_share_0604")
-    has_in(main_tex, "0.879", "main_same_fast_0879")
+    has_in(main_tex, "0.60", "main_local_share_060")
+    has_in(main_tex, "0.88", "main_same_fast_088")
+    has_in(t_s4, "0.604", "table_s4_local_share_0604")
+    has_in(t_s4, "0.879", "table_s4_same_fast_0879")
 
     check("tum_9_of_9", s2c["tum_standalone"]["all_in"] == 9 and s2c["tum_standalone"]["gated_in"] == 5 and s2c["tum_standalone"]["iqr_in"] == 5,
           f"got {s2c['tum_standalone']}")
     check("fs437_1_of_9", fs437["in_fs437_count"] == 1 and fs437["in_fs369_count"] == 9 and fs437["in_tum_count"] == 9,
           f"got fs437={fs437['in_fs437_count']}, fs369={fs437['in_fs369_count']}")
     has_in(main_tex, "1/9", "main_fs437_1_of_9")
-    has_in(main_tex, "2.146", "main_fs437_rate_mean_2146")
+    has_in(t_s2, "2.146", "table_s2_fs437_rate_mean_2146")
     has_in(t_s2, "\\textbf{1 / 9}", "table_s2_fs437_1_of_9")
 
     # ------------------------------------------------------------------
-    # 3. Legacy v1 drift & takeover (drift.json, drift_multiplicative, takeover_results)
+    # 4. Legacy v1 drift & takeover (drift.json, drift_multiplicative, takeover_results)
     # ------------------------------------------------------------------
     dr = {e["stdp_scale"]: e for e in load("drift.json")}
     drm = {e["stdp_scale"]: e for e in load("drift_multiplicative.json")}
@@ -113,12 +133,11 @@ def main() -> int:
     check("v1_drift_mul_487x", abs(r_mul[-1] / r_mul[0] - 4.87) < 0.05, f"got {r_mul[-1]/r_mul[0]:.3f}")
     check("v1_takeover_z732", abs(tk["reading"]["per_culture"]["0"]["z"] - 732.29) < 0.1,
           f"got {tk['reading']['per_culture']['0']['z']}")
-    has_in(main_tex, "7.19", "main_v1_add_719x")
-    has_in(main_tex, "4.87", "main_v1_mul_487x")
-    has_in(main_tex, "732.3", "main_takeover_z_732")
+    has_in(main_tex, "7.2-fold", "main_v1_add_72x")
+    has_in(main_tex, "z = 732", "main_takeover_z_732")
 
     # ------------------------------------------------------------------
-    # 4. 60-minute Tier 1 endurance (tier1_b2.json)
+    # 5. 60-minute Tier 1 endurance (tier1_b2.json)
     # ------------------------------------------------------------------
     t1 = load("tier1_b2.json")["rev_mir_05"]
     hr = t1["hour_rel"]
@@ -138,11 +157,11 @@ def main() -> int:
           t1p["pass"] is True and t1p["frac_ratio"] == 0.134 and t1p["abs_ratio"] == 0.741
           and t1p["signed_change"] == -0.052 and t1p["site_ratio"] == 0.476 and abs(t1e["site_ratio"] - 4.345) < 1e-4,
           "tier1 le Feber metrics mismatch")
-    for token in ["6/8", "0.826", "1.029", "6.17\\%", "1.07\\%", "0.9931", "1.0304", "0.0057", "1.0183", "0.134", "0.741", "4.35"]:
+    for token in ["0.83--1.03", "6.2\\%", "1.1\\%", "0.993", "1.030", "1.018", "4.35"]:
         has_in(main_tex, token, f"main_tier1_{token}")
 
     # ------------------------------------------------------------------
-    # 5. Primary Confirmatory Study 1 (app2_confirm.json + pilot app2_ssa_push.json)
+    # 6. Primary Confirmatory Study 1 (app2_confirm.json + pilot app2_ssa_push.json)
     # ------------------------------------------------------------------
     a2 = load("app2_confirm.json")["result"]
     a2p = load("app2_ssa_push.json")["result_all"]
@@ -168,12 +187,12 @@ def main() -> int:
           and a2["reflex_baselines"]["oracle_alarm"]["mean_s"] == 19.84,
           "a2c survival values mismatch")
     check("a2p_pilot_06468", a2p["by_arm"]["live_plastic"]["on_auc_a7"] == 0.6468, "pilot mismatch")
-    for token in ["0.6367", "0.5168", "0.4924", "0.5079", "0.6514", "0.1443", "0.1199", "0.0244",
-                  "32.67\\%", "6.88", "5.42", "5.41", "5.27", "4.73", "19.84", "0.6468", "0.0642", "0.0748"]:
+    for token in ["0.6367", "0.5168", "0.4924", "0.5079", "0.6514", "0.1443", "0.1199",
+                  "32.67\\%", "6.88", "5.27", "5.42", "4.73", "19.84", "0.6468", "83\\%", "17\\%"]:
         has_in(main_tex, token, f"main_study1_{token}")
 
     # ------------------------------------------------------------------
-    # 6. Secondary Confirmatory Study 2 (app1_confirm.json + pilot + classical)
+    # 7. Secondary Confirmatory Study 2 (app1_confirm.json + pilot + classical)
     # ------------------------------------------------------------------
     a1 = load("app1_confirm.json")["result"]
     a1p = load("app1_asimov_adapt.json")["result_all"]
@@ -199,11 +218,11 @@ def main() -> int:
           and cb["oracle_ceiling_late"] == 0.9684,
           f"got {cb}")
     for token in ["60.28\\%", "68.33\\%", "52.22\\%", "14.21", "51.94\\%", "47.78\\%", "50.28\\%",
-                  "3.89\\%", "59.38\\%", "+0.1445", "63.89\\%", "93.87\\%", "96.64\\%", "96.84\\%", "5.69"]:
+                  "3.89\\%", "59.38\\%", "+0.1445", "63.89\\%", "93.87\\%", "96.64\\%", "96.84\\%"]:
         has_in(main_tex, token, f"main_study2_{token}")
 
     # ------------------------------------------------------------------
-    # 7. Cautionary Benchmarks (app4a_cartpole.json, app4b_vestibular.json)
+    # 8. Cautionary Boundary Benchmarks (in Main Box 1 + Supp Section S2 & Fig S1)
     # ------------------------------------------------------------------
     a4a = load("app4a_cartpole.json")
     a4b = load("app4b_vestibular.json")["result"]
@@ -223,12 +242,13 @@ def main() -> int:
           and round(sum(a4b["setups"]["live_50hz"]["held_out"]["r2"]) / 5, 3) == 0.152
           and round(sum(a4b["setups"]["dead_50hz"]["held_out"]["r2"]) / 5, 3) == -0.004,
           "a4b mismatch")
-    for token in ["16.69", "16.00", "14.87", "20.85", "0.930", "0/40", "2.51", "2.08", "1.63",
-                  "1.72", "4.78", "0.152", "0.24", "-0.004", "1.116"]:
-        has_in(main_tex, token, f"main_cautionary_{token}")
+    for token in ["16.7", "20.85", "0/40", "0.15", "0.24", "-0.004"]:
+        has_in(main_tex, token, f"main_box1_{token}")
+    for token in ["16.69", "16.00", "14.87", "0.930", "2.51", "2.08", "1.63", "1.72", "4.78", "0.152", "1.116"]:
+        has_in(supp_tex, token, f"supp_boundary_{token}")
 
     # ------------------------------------------------------------------
-    # 8. Full Track V transparency ledger (all 32 entries)
+    # 9. Full Track V transparency ledger (all 32 entries)
     # ------------------------------------------------------------------
     lg = load("track_v_ledger.json")
     check("ledger_32_entries", len(lg["experiments"]) == 32, f"got {len(lg['experiments'])}")
@@ -237,7 +257,7 @@ def main() -> int:
         check(f"table_s1_has_{e['id']}", eid_tex in t_s1, f"missing {e['id']} in Table S1")
 
     # ------------------------------------------------------------------
-    # 9. Verify ZERO confidential per-organoid files exist anywhere in data/
+    # 10. Verify ZERO confidential per-organoid files exist anywhere in data/
     # ------------------------------------------------------------------
     forbidden = ["spontaneous.json", "fs369_raw", "fs437_raw", "group_days"]
     bad_files = [p.name for p in DATA.rglob("*") if p.is_file() and any(f in p.name for f in forbidden)]

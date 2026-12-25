@@ -1,11 +1,13 @@
 \documentclass[10pt,letterpaper]{article}
 
-\usepackage[margin=0.8in]{geometry}
+\usepackage[top=0.8in,bottom=0.8in,left=0.82in,right=0.82in]{geometry}
 \usepackage{mathpazo}
+\usepackage[scaled=0.92]{helvet}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{microtype}
 \usepackage{amsmath,amssymb}
+\usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{longtable}
 \usepackage{multirow}
@@ -16,36 +18,60 @@
 \usepackage{hyperref}
 \usepackage{titlesec}
 \usepackage{setspace}
+\usepackage{fancyhdr}
 \emergencystretch=1.5em
 
-\definecolor{tealink}{HTML}{0B6E78}
-\definecolor{slateink}{HTML}{2B3A4A}
+\definecolor{tealink}{HTML}{0D6E7A}
+\definecolor{slateink}{HTML}{1F2933}
+\definecolor{mutedgray}{HTML}{5A6573}
+\definecolor{rulegray}{HTML}{D5DCE3}
 
 \hypersetup{
   colorlinks=true,
   linkcolor=tealink,
   citecolor=tealink,
   urlcolor=tealink,
-  pdftitle={Supplementary Material: Digital Twin v2.0 of Human Cortical Organoids}
+  pdftitle={Supplementary Material: A Biophysical Digital Twin of Human Cortical Organoids}
 }
 
 \renewcommand{\thesection}{S\arabic{section}}
 \renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
 \renewcommand{\theequation}{S\arabic{equation}}
 
-\titleformat{\section}{\large\bfseries\color{slateink}}{\thesection}{0.6em}{}
-\titleformat{\subsection}{\normalsize\bfseries\color{slateink}}{\thesubsection}{0.5em}{}
+\captionsetup{
+  font={small,sf},
+  labelfont={bf,color=slateink},
+  textfont={normalfont,color=slateink},
+  margin=4pt
+}
 
-\setlength{\parskip}{4pt}
+\titleformat{\section}{\sffamily\large\bfseries\color{slateink}}{\thesection}{0.6em}{}[\vspace{-3pt}\color{rulegray}\titlerule]
+\titleformat{\subsection}{\sffamily\normalsize\bfseries\color{tealink}}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\sffamily\footnotesize\color{mutedgray} Supplementary Material \textbar{} Biophysical Digital Twin of Human Cortical Organoids}
+\fancyhead[R]{\sffamily\footnotesize\color{mutedgray}\thepage}
+
+\setlength{\parskip}{4.5pt}
 \setlength{\parindent}{0pt}
-\onehalfspacing
-
-\title{\Large\bfseries\color{slateink} Supplementary Material:\\A Calibrated Population-Level Biophysical Digital Twin of Human Cortical Organoids Enables Stable Multi-Hour Plasticity and Closed-Loop Embodied Benchmarks}
-\author{First Last\textsuperscript{1,*}}
-\date{\small Frozen codebase \texttt{Dene33/biocomputing} (\texttt{d15b224}) $|$ Paper repo \texttt{Dene33/organoid-digital-twin}}
+\setstretch{1.15}
 
 \begin{document}
-\maketitle
+\thispagestyle{plain}
+
+{\sffamily\footnotesize\bfseries\color{tealink} SUPPLEMENTARY MATERIAL}\par
+\vspace{4pt}
+{\sffamily\LARGE\bfseries\color{slateink}\raggedright A Biophysical Digital Twin of Human Cortical Organoids for Multi-Hour Plasticity and Closed-Loop Benchmarks\par}
+\vspace{6pt}
+{\sffamily\small\color{mutedgray} First Last\textsuperscript{1,*} \quad\textbar\quad Frozen code: \texttt{Dene33/biocomputing} (\texttt{d15b224}) \quad\textbar\quad Paper repo: \texttt{Dene33/organoid-digital-twin}}\par
+\vspace{6pt}
+{\color{tealink}\hrule height 1.1pt}
+\vspace{10pt}
 
 \section{Complete Track V Experimental Ledger (All 32 Entries)}
 To eliminate file-drawer bias, Table~\ref{tab:s1_ledger} lists every single Track~V milestone and experiment recorded in \texttt{scripts/ledger.py} at frozen commit \texttt{d15b224} ($N = 32$ entries: 5 \texttt{pass}, 4 \texttt{mixed}, 20 \texttt{fail}, 3 \texttt{info}; totaling $110.9\text{ GPU-h}$). Where verbatim historical ledger notes contain shorthand such as ``pre-registered'' or ``\texttt{PRE-COMMITTED}'', this refers strictly to internal local git commits (e.g., \texttt{c1b174a} for confirmatory Studies~1 and 2) made prior to GPU execution without an external public timestamp.
@@ -53,8 +79,27 @@ To eliminate file-drawer bias, Table~\ref{tab:s1_ledger} lists every single Trac
 \input{table_s1_ledger.tex}
 
 \clearpage
-\section{Spontaneous Generalization Across Active vs.\ Near-Silent Organoid Cohorts}
-Table~\ref{tab:s2_fs437} compares unseen Digital Twin v2.0 (\texttt{b2\_a6\_mid}, seeds \texttt{s2--3}, 8 organoids) against aggregate 5th--95th percentile summary bands across three organoid reference cohorts: public TU Munich FinalSpark organoids ($n = 44$), active confidential FinalSpark \texttt{fs369} recordings ($n = 60$ group-days), and near-silent confidential FinalSpark \texttt{fs437} recordings ($n = 4$ group-days). While unseen \texttt{b2\_a6\_mid} matches 9/9 spontaneous metrics on both active cohorts, it matches only 1/9 on near-silent \texttt{fs437} (mean electrode firing rate $2.146\text{ Hz}$ inside $[0.592, 2.239]\text{ Hz}$), confirming that the twin models active, bursting preparations rather than quiescent tissue.
+\section{Boundary Conditions: Cart-Pole Habituation, 50~Hz Vestibular Relay, and Cohort Generalization}
+
+\subsection{Cautionary Closed-Loop Benchmarks (Figure~S1)}
+\textbf{Cart-Pole habituation (\texttt{V-app4a-cartpole-v2}).} Replicating the Robbins et~al.\ Cart-Pole protocol and its 10-minute open-loop angle-rate drift test across $n = 4$ chips (seeds \texttt{s0--3}, 16 organoids, 28 runs totaling $6.3$ simulated hours) completely eliminated the catastrophic rate meltdown observed in legacy simulations (0 runaways; open-loop firing ratio relative to frozen $= 0.930$, range $[0.747, 1.190]$; pathway specificity $8/16 = 50\%$, matching frozen $50\%$). In closed-loop 15-minute cycles, 75--100\% of chips reached the $20.85\text{ s}$ proficiency bar and adaptive feedback ($16.00\text{ s}$) significantly outperformed uncoached controls ($14.87\text{ s}$, $+1.13\text{ s}$, $p = 0.0097$, 4/4 chips). However, plasticity-off \texttt{frozen} chips ($16.69\text{ s}$, late $17.06\text{ s}$) outperformed every plastic arm (\texttt{adaptive} $16.00\text{ s}$, \texttt{wrong-wire} $15.91\text{ s}$, \texttt{random} $15.71\text{ s}$, \texttt{no-coach} $14.87\text{ s}$) because continuous high-rate angle-encoding stimulation caused reversed STDP to gently habituate the core reflex pathway ($4.80 \rightarrow 4.04\text{ Hz}$ in \texttt{no-coach}, $4.54 \rightarrow 3.92\text{ Hz}$ in \texttt{adaptive}, vs.\ steady $4.42 \rightarrow 4.27\text{ Hz}$ in \texttt{frozen}; Figure~\ref{fig:s1}A).
+
+\textbf{50~Hz closed-loop vestibular relay (\texttt{V-app4b-vestibular-v2}).} Streaming five continuous 50~Hz or 200~Hz inertial sensor signals (3-axis gyroscope + 2-axis projected gravity) directly across all 32 electrodes of a virtual FinalSpark chip into the Asimov~1 walking policy failed across all 40 fresh test seeds: every dish arm scored 0/40 full 20~s walks (\texttt{live 50~Hz} $2.51 \pm 0.14\text{ s}$, \texttt{live 200~Hz} $2.08 \pm 0.10\text{ s}$, \texttt{plastic 50~Hz} $1.63 \pm 0.11\text{ s}$, \texttt{blocked} $1.72 \pm 0.00\text{ s}$, \texttt{silenced} $0.71 \pm 0.01\text{ s}$ vs.\ \texttt{ideal IMU} $40/40$ [$20.0\text{ s}$] and \texttt{passive fall} $4.78 \pm 0.18\text{ s}$; Figure~\ref{fig:s1}B). Live organoids saturated at $77.7\text{--}93.2\text{ Hz}$ with weak held-out linear decoding (mean $R^2 = 0.152$ at 50~Hz, $0.147$ at 200~Hz; Figure~\ref{fig:s1}C). Because legacy simulations on a 256-electrode planar sheet differed simultaneously in electrode count and biophysics, we do not attribute the drop from 40/40 to 0/40 to a single factor without an ablation. Simultaneously, the biophysical twin overturned the legacy dead-culture artifact: synaptically blocked chips became functionally deaf ($0.24\text{ Hz}$, $85.4\%$ zero-spike rows, mean $R^2 = -0.004$; live $>$ blocked, $p < 10^{-6}$). Across all 40 continuous non-reset 50~Hz episodes, reversed plasticity suffered 0/40 runaways, actively braking firing ($74.5 \rightarrow 44.2\text{ Hz}$) with bounded remodeling (\texttt{ee\_ratio} $= 0.943$, \texttt{ee\_gt10} $= 32.6\%$, \texttt{ie\_ratio} $= 1.116$, \texttt{ie\_cap} $= 0.24\%$; Figure~\ref{fig:s1}D).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../figures/fig_s1_boundary_conditions.pdf}
+  \caption{\textbf{Boundary conditions where reversed plasticity and 32-electrode bandwidth fail.}
+  (\textbf{A}) Cart-Pole balance duration ($n = 4$ chips, 6.3~sim-h): zero runaways and 75--100\% proficiency, yet plasticity-off frozen chips ($16.7\text{ s}$) outperform every plastic arm ($14.9\text{--}16.0\text{ s}$) due to gentle reflex habituation.
+  (\textbf{B}) Direct 50~Hz vestibular relaying across 40 fresh seeds: all 32-electrode dish arms score 0/40 full walks ($0.7\text{--}2.5\text{ s}$) versus ideal sensors ($20.0\text{ s}$, 40/40) and passive falling ($4.8\text{ s}$).
+  (\textbf{C}) Held-out open-loop linear decoding $R^2$: live 32-electrode chips yield mean $R^2 = 0.15$, whereas synaptically blocked chips are virtually deaf ($0.24\text{ Hz}$, $R^2 = -0.004$).
+  (\textbf{D}) Continuous non-reset 50~Hz plastic stability across 40 episodes: 0/40 runaways with bounded excitatory remodeling (32.6\%, top) and smooth inhibitory scaling (1.116, 0.24\% capped, bottom).}
+  \label{fig:s1}
+\end{figure}
+
+\clearpage
+\subsection{Spontaneous Generalization Across Active vs.\ Near-Silent Organoid Cohorts}
+Table~\ref{tab:s2_fs437} compares unseen hold-out networks (\texttt{b2\_a6\_mid}, seeds \texttt{s2--3}, 8 organoids) against aggregate 5th--95th percentile summary bands across public TU Munich FinalSpark organoids ($n = 44$), active confidential FinalSpark \texttt{fs369} recordings ($n = 60$ group-days), and near-silent confidential FinalSpark \texttt{fs437} recordings ($n = 4$ group-days). Unseen networks match 9/9 spontaneous metrics on both active cohorts but only 1/9 on near-silent \texttt{fs437} (mean electrode firing rate $2.146\text{ Hz}$ inside $[0.592, 2.239]\text{ Hz}$).
 
 \input{table_s2_fs437.tex}
 
@@ -114,7 +159,7 @@ w_{ij} \leftarrow \text{clip}\!\Bigl(w_{ij} \exp\!\bigl[\text{clip}(\eta \Delta 
 where $r_j$ is an exponential firing-rate estimate ($\tau_{\text{rate}} = 20\text{ s}$), $\eta = 3\times 10^{-7}$, and $r_j^*$ is each neuron's unfloored baseline firing rate recorded during $600\text{ s}$ of quiet rest.
 
 \begin{table}[htbp]
-\centering\scriptsize
+\centering\scriptsize\sffamily
 \caption{Complete frozen parameter table for Digital Twin v2.0 (\texttt{OrganoidV2} + \texttt{fs8\_v2}, preset \texttt{b2\_a6\_mid} + \texttt{rev\_mir\_05}) verbatim from \texttt{organoid\_v2.py}, \texttt{electrodes.py}, \texttt{plasticity.py}, and \texttt{app2\_confirm.json}.}\label{tab:s3_params}
 \setlength{\tabcolsep}{5pt}
 \begin{tabular}{@{}llll@{}}
@@ -161,7 +206,7 @@ where $r_j$ is an exponential firing-rate estimate ($\tau_{\text{rate}} = 20\tex
 
 \clearpage
 \section{Complete 19-Metric Biophysical Scorecard}
-Table~\ref{tab:s4_card19} reports all 19 scored rows of the biophysical calibration card across legacy \texttt{v1 base} and frozen Digital Twin v2.0 (\texttt{b2\_a6\_mid}) on tuning seeds \texttt{s0}, \texttt{s1}, and unseen hold-out seeds \texttt{s2--3}.
+Table~\ref{tab:s4_card19} reports all 19 scored rows of the biophysical calibration card across the legacy point-neuron baseline (\texttt{v1 base}) and our frozen organoid twin (\texttt{b2\_a6\_mid}) on tuning seeds \texttt{s0}, \texttt{s1}, and unseen hold-out seeds \texttt{s2--3}.
 
 \input{table_s4_card19.tex}
 
