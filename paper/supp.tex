@@ -1,0 +1,168 @@
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[margin=0.8in]{geometry}
+\usepackage{mathpazo}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{xurl}
+\usepackage{hyperref}
+\usepackage{titlesec}
+\usepackage{setspace}
+\emergencystretch=1.5em
+
+\definecolor{tealink}{HTML}{0B6E78}
+\definecolor{slateink}{HTML}{2B3A4A}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=tealink,
+  citecolor=tealink,
+  urlcolor=tealink,
+  pdftitle={Supplementary Material: Digital Twin v2.0 of Human Cortical Organoids}
+}
+
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\theequation}{S\arabic{equation}}
+
+\titleformat{\section}{\large\bfseries\color{slateink}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{slateink}}{\thesubsection}{0.5em}{}
+
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\onehalfspacing
+
+\title{\Large\bfseries\color{slateink} Supplementary Material:\\A Calibrated Population-Level Biophysical Digital Twin of Human Cortical Organoids Enables Stable Multi-Hour Plasticity and Closed-Loop Embodied Benchmarks}
+\author{First Last\textsuperscript{1,*}}
+\date{\small Frozen codebase \texttt{Dene33/biocomputing} (\texttt{d15b224}) $|$ Paper repo \texttt{Dene33/organoid-digital-twin}}
+
+\begin{document}
+\maketitle
+
+\section{Complete Track V Experimental Ledger (All 32 Entries)}
+To eliminate file-drawer bias, Table~\ref{tab:s1_ledger} lists every single Track~V milestone and experiment recorded in \texttt{scripts/ledger.py} at frozen commit \texttt{d15b224} ($N = 32$ entries: 5 \texttt{pass}, 4 \texttt{mixed}, 20 \texttt{fail}, 3 \texttt{info}; totaling $110.9\text{ GPU-h}$). Where verbatim historical ledger notes contain shorthand such as ``pre-registered'' or ``\texttt{PRE-COMMITTED}'', this refers strictly to internal local git commits (e.g., \texttt{c1b174a} for confirmatory Studies~1 and 2) made prior to GPU execution without an external public timestamp.
+
+\input{table_s1_ledger.tex}
+
+\clearpage
+\section{Spontaneous Generalization Across Active vs.\ Near-Silent Organoid Cohorts}
+Table~\ref{tab:s2_fs437} compares unseen Digital Twin v2.0 (\texttt{b2\_a6\_mid}, seeds \texttt{s2--3}, 8 organoids) against aggregate 5th--95th percentile summary bands across three organoid reference cohorts: public TU Munich FinalSpark organoids ($n = 44$), active confidential FinalSpark \texttt{fs369} recordings ($n = 60$ group-days), and near-silent confidential FinalSpark \texttt{fs437} recordings ($n = 4$ group-days). While unseen \texttt{b2\_a6\_mid} matches 9/9 spontaneous metrics on both active cohorts, it matches only 1/9 on near-silent \texttt{fs437} (mean electrode firing rate $2.146\text{ Hz}$ inside $[0.592, 2.239]\text{ Hz}$), confirming that the twin models active, bursting preparations rather than quiescent tissue.
+
+\input{table_s2_fs437.tex}
+
+\clearpage
+\section{Complete Mathematical Specification of \texttt{OrganoidV2}, \texttt{fs8\_v2}, and \texttt{rev\_mir\_05}}
+
+\subsection{Geometry and Clustered Two-Scale Connectivity}
+Each virtual FinalSpark chip consists of $K = 4$ independent organoid wells ($N = 6{,}000$ neurons per well; $80\%$ excitatory, $20\%$ inhibitory; $24{,}000$ neurons per chip). Neuron coordinates $\mathbf{x}_i \in \mathbb{R}^3$ are sampled uniformly inside a spherical-cap dome of base radius $R = 450\text{ }\mu\text{m}$ ($900\text{ }\mu\text{m}$ diameter) and apex height $H = 250\text{ }\mu\text{m}$. Each dome is partitioned into $3$ spatial clusters via $k$-means Voronoi assignment. Directed synaptic connections (mean $150$ outgoing synapses per neuron) are drawn with distance-dependent probability:
+\begin{equation}
+P_{\text{conn}}(i \rightarrow j) \propto c_{ij} \cdot
+\begin{cases}
+(1 - f_{\text{long}}) \exp(-d_{ij}/\lambda_{\text{E,short}}) + f_{\text{long}} \exp(-d_{ij}/\lambda_{\text{E,long}}), & i \in \mathcal{E}, \\
+\exp(-d_{ij}/\lambda_{\text{I}}), & i \in \mathcal{I},
+\end{cases}
+\end{equation}
+where $d_{ij} = \|\mathbf{x}_j - \mathbf{x}_i\|_2$, $f_{\text{long}} = 0.52$, $\lambda_{\text{E,short}} = 60\text{ }\mu\text{m}$, $\lambda_{\text{E,long}} = 260\text{ }\mu\text{m}$, $\lambda_{\text{I}} = 90\text{ }\mu\text{m}$, and the cross-cluster attenuation factor is $c_{ij} = 1$ if $i, j$ share a cluster and $c_{ij} = \text{bridge} = 0.004$ otherwise. Initial synaptic conductances $w_0$ are drawn log-normally with spread $\sigma_w = 1.05$ around type-specific medians ($w_{\text{EE}} = 2.0$, $w_{\text{EI}} = 4.0$, $w_{\text{IE}} = 4.45$, $w_{\text{II}} = 3.0\text{ nS}$, clamped at $w_{\max} = 20.0\text{ nS}$). Axonal conduction delays are computed as $\Delta_{ij} = \max(0.5\text{ ms}, d_{ij}/v_c)$ with $v_c = 90\text{ }\mu\text{m/ms}$ quantized into $18$ ring-buffer delay buckets ($\Delta t = 0.5\text{ ms}$).
+
+\subsection{Conductance-Based LIF Membrane and Receptor Dynamics}
+For each alive neuron $i$, subthreshold membrane voltage $V_i(t)$ evolves under conductance-based leaky integrate-and-fire dynamics with exponential integration over $\Delta t = 0.5\text{ ms}$:
+\begin{align}
+C_i \frac{dV_i}{dt} &= g_L (E_L - V_i) + g_{\text{AMPA},i}(E_{\text{exc}} - V_i) + g_{\text{NMDA},i} B(V_i)(E_{\text{exc}} - V_i) \nonumber \\
+&\quad + g_{\text{GABA}_A,i}(E_{\text{GABA}_A} - V_i) + g_{\text{GABA}_B,i}(E_{\text{GABA}_B} - V_i) + g_{\text{adapt},i}(E_K - V_i) \nonumber \\
+&\quad + I_{\text{tonic},i} + I_{\text{IB},i} + I_{\text{ext},i},
+\end{align}
+where $B(V) = [1 + ([\text{Mg}^{2+}]/3.57)\exp(-0.062\,V)]^{-1}$ is the Jahr--Stevens $\text{Mg}^{2+}$ voltage block ($[\text{Mg}^{2+}] = 1.0\text{ mM}$), tonic excitatory/inhibitory background drives are drawn log-normally with spread $0.16$ ($\text{tonic\_exc} = 0.372$, $\text{tonic\_inh} = 0.28$), and Gaussian membrane noise ($\sigma = 3.1\text{ mV}$) is added at each substep. When $V_i \ge V_{\text{th}} = -50\text{ mV}$ outside the absolute refractory period ($t_{\text{ref,E}} = 6.5\text{ ms}$, $t_{\text{ref,I}} = 4.2\text{ ms}$), neuron $i$ emits a spike, resets to $V_{\text{reset}}$ ($-62\text{ mV}$ for E, $-60\text{ mV}$ for I), and increments $g_{\text{adapt},i} \leftarrow g_{\text{adapt},i} + \Delta g_{\text{adapt}}$ ($\tau_{\text{adapt}} = 300\text{ ms}$, $E_K = -90\text{ mV}$).
+
+AMPA ($\tau = 3.55\text{ ms}$) and $\text{GABA}_\text{A}$ ($\tau = 8.0\text{ ms}$) conductances decay single-exponentially, whereas NMDA ($\tau_{\text{rise}} = 2.0\text{ ms}$, $\tau_{\text{decay}} = 100.0\text{ ms}$, $\text{nmda\_ratio} = 0.28$) and $\text{GABA}_\text{B}$ ($\tau_{\text{rise}} = 20.0\text{ ms}$, $\tau_{\text{decay}} = 138.0\text{ ms}$, $\text{gaba\_b\_ratio} = 0.006$) use peak-normalized bi-exponential kinetics. Presynaptic release uses two Tsodyks--Markram short-term plasticity channels per neuron (targeting E vs.\ I postsynaptic cells), updating utilization $u$ and available resource $x$ upon each spike:
+\begin{align}
+u &\leftarrow u_0 + (u - u_0)e^{-\Delta t/\tau_{\text{fac}}}, \qquad r_{\text{eff}} = u x s, \nonumber \\
+u &\leftarrow u + u_0(1 - u)s, \qquad x \leftarrow (x - r_{\text{eff}}) + \bigl(1 - (x - r_{\text{eff}})\bigr)(1 - e^{-\Delta t/\tau_{\text{rec}}}).
+\end{align}
+
+\subsection{Gated Layer-5 Intrinsically Bursting (IB) Dendritic Plateaus}
+A randomly chosen $25\%$ subset of excitatory neurons ($\mathcal{M}_{\text{IB}}$) receives a slow dendritic plateau current $I_{\text{IB},i} = \mathbb{I}[i \in \mathcal{M}_{\text{IB}}](p_i I_{\text{plat}} - s_{\text{IB},i} I_{\text{sAHP}})$ with $I_{\text{plat}} = 560\text{ pA}$ and $I_{\text{sAHP}} = 90\text{ pA}$. Letting $g_{\text{NMDA},i}^{\text{eff}} = \max(0, g_{\text{NMDA},i} B(V_i)) / (1 + \alpha_{\text{shunt}} g_{\text{GABA}_B,i}^+)$ ($\alpha_{\text{shunt}} = 38.0$), the dendritic integrator $d_i$, plateau activation $p_i \in [0, 1]$, and slow after-hyperpolarization $s_{\text{IB},i} \in [0, 2]$ update per substep as:
+\begin{align}
+d_i &\leftarrow d_i e^{-\Delta t/\tau_d} + g_{\text{NMDA},i}^{\text{eff}} \frac{1 - e^{-\Delta t/\tau_d}}{g_{n,\text{thr}}}, \\
+\sigma_i &= \text{sigmoid}\!\left(\frac{d_i + 0.72\,p_i - 1.0 - 1.5\,s_{\text{IB},i} - \alpha_{\text{shunt}} g_{\text{GABA}_B,i}^+}{0.14}\right), \\
+p_i &\leftarrow p_i + (\sigma_i - p_i)\alpha_{\text{rate}}(\sigma_i > p_i), \qquad s_{\text{IB},i} \leftarrow s_{\text{IB},i} e^{-\Delta t/\tau_s} + p_i (1 - e^{-\Delta t/\tau_s}),
+\end{align}
+with $g_{n,\text{thr}} = 0.05766\text{ nS}$, $\tau_d = 500\text{ ms}$, $\tau_{\text{dur}} = 700\text{ ms}$, $\tau_s = 16{,}000\text{ ms}$, and $\text{ib\_self\_kick} = 0$.
+
+\subsection{Virtual FinalSpark MEA (\texttt{fs8\_v2}): Terminal-Free \texttt{axon\_p} and Detection Physics}
+Each well sits on 8 electrodes arranged in a $3\times 4$ grid omitting corners ($2\text{--}4\text{--}2$, $200\text{ }\mu\text{m}$ pitch, $z = 0$). For each electrode $c$ and neuron $i$, the effective stimulation distance $d^{\text{axon}}_{c,i}$ is the minimum Euclidean distance from electrode $c$ to either neuron $i$'s soma or any outgoing straight-line axonal segment $(\mathbf{x}_i, \mathbf{x}_j)$ truncated $40\text{ }\mu\text{m}$ before postsynaptic soma $\mathbf{x}_j$ ($t \in [0, \max(0, (L_{ij} - 40\text{ }\mu\text{m})/L_{ij})]$). For inhibitory neurons, effective distance is divided by $\text{inh\_reach\_scale} = 0.55$. A biphasic pulse of charge $Q$ recruits neuron $i$ probabilistically via a logistic function of $d^{\text{axon}}_{c,i}$ with characteristic reach $\lambda_{\text{axon}} = 19.2\text{ }\mu\text{m}$ and softness $0.25$, followed by $2.0\text{ ms}$ recording blanking.
+
+Extracellular spike detection assigns each neuron a log-normal somatic amplitude $A_{0,i} = 98\,\exp(0.5\,\mathcal{N}(0,1))\text{ }\mu\text{V}$, attenuated at electrode $c$ by $A_{c,i} = A_{0,i}[1 + (d_{c,i}/50\text{ }\mu\text{m})^2]^{-3/2}$ (zeroed below $10\text{ }\mu\text{V}$). Spikes crossing $6\sigma_{\text{noise}} = 30\text{ }\mu\text{V}$ ($\sigma_{\text{noise}} = 5\text{ }\mu\text{V}$) pass through FinalSpark's empirical $3.0\text{ ms}$ detector dead time, retaining $50\%$ of events occurring within $3.0\text{ ms}$ of a previously kept spike on the same channel.
+
+\subsection{Stabilized Reversed Plasticity (\texttt{rev\_mir\_05})}
+Excitatory E$\rightarrow$E synapses obey reversed additive pair STDP with slow exponential forgetting ($\tau_{\text{forget}} = 2{,}700\text{ s}$) and postsynaptic cubic heterosynaptic pull:
+\begin{align}
+\Delta w^{\text{STDP}}_{ij} &= (-A_+ x_{\text{pre},i} s_j + A_- x_{\text{post},j} s_i) - \frac{\Delta t}{\tau_{\text{forget}}}(w_{ij} - w_{0,ij}), \\
+\Delta w^{\text{het}}_{ij} &= -\min\!\left(1, \beta z_j^3\right)(w_{ij} - w_{0,ij}) \cdot s_j,
+\end{align}
+where $A_+ = 0.012 \times 0.05 = 6.0\times 10^{-4}$, $A_- = 0.010 \times 0.05 = 5.0\times 10^{-4}$, $\tau_+ = \tau_- = 20\text{ ms}$, $\beta = 10^{-3}$, and $z_j$ decays with $\tau_z = 33.7\text{ ms}$ and increments by $1$ per postsynaptic spike. Inhibitory I$\rightarrow$E synapses are scaled multiplicatively every $\Delta t_{\text{step}} = 200\text{ ms}$:
+\begin{equation}
+w_{ij} \leftarrow \text{clip}\!\Bigl(w_{ij} \exp\!\bigl[\text{clip}(\eta \Delta t_{\text{step}}(r_j - r_j^*), -2, 2)\bigr],\; 0.88\,w_{0,ij},\; \min(2.5\,w_{0,ij},\, 30\text{ nS})\Bigr),
+\end{equation}
+where $r_j$ is an exponential firing-rate estimate ($\tau_{\text{rate}} = 20\text{ s}$), $\eta = 3\times 10^{-7}$, and $r_j^*$ is each neuron's unfloored baseline firing rate recorded during $600\text{ s}$ of quiet rest.
+
+\begin{table}[htbp]
+\centering\scriptsize
+\caption{Complete frozen parameter table for Digital Twin v2.0 (\texttt{OrganoidV2} + \texttt{fs8\_v2}, preset \texttt{b2\_a6\_mid} + \texttt{rev\_mir\_05}) verbatim from \texttt{organoid\_v2.py}, \texttt{electrodes.py}, \texttt{plasticity.py}, and \texttt{app2\_confirm.json}.}\label{tab:s3_params}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Module} & \textbf{Parameter} & \textbf{Frozen Value} & \textbf{Description / Units} \\
+\midrule
+\multirow{5}{*}{Dome \& Wiring}
+ & $N_{\text{well}}$, $K$, $f_{\text{E}}$ & $6{,}000$; $4$; $0.80$ & Neurons/well, wells/chip, excitatory fraction \\
+ & $R$, $H$, $\Delta t$ & $450\text{ }\mu\text{m}$; $250\text{ }\mu\text{m}$; $0.5\text{ ms}$ & Dome base radius, height, integration step \\
+ & \texttt{clusters}, \texttt{bridge} & $3$; $0.004$ & Voronoi spatial clusters, cross-cluster scale \\
+ & $\lambda_{\text{E,short}}$, $\lambda_{\text{E,long}}$, $f_{\text{long}}$, $\lambda_{\text{I}}$ & $60\text{ }\mu\text{m}$; $260\text{ }\mu\text{m}$; $0.52$; $90\text{ }\mu\text{m}$ & Two-scale E and I spatial length constants \\
+ & \texttt{syn/neuron}, $v_c$, delays & $150.0$; $90\text{ }\mu\text{m/ms}$; $18$ ($\ge 0.5\text{ ms}$) & Outgoing degree, conduction speed, delay buckets \\
+\midrule
+\multirow{5}{*}{Membrane}
+ & $C_E$, $C_I$, $g_L$, $E_L$ & $200\text{ pF}$; $100\text{ pF}$; $10\text{ nS}$; $-70\text{ mV}$ & Capacitances, leak conductance and reversal \\
+ & $V_{\text{th}}$, $V_{\text{reset,E}}$, $V_{\text{reset,I}}$ & $-50\text{ mV}$; $-62\text{ mV}$; $-60\text{ mV}$ & Spike threshold and reset potentials \\
+ & $t_{\text{ref,E}}$, $t_{\text{ref,I}}$ & $6.5\text{ ms}$; $4.2\text{ ms}$ & Absolute refractory periods \\
+ & \texttt{tonic\_exc}, \texttt{tonic\_inh}, spread, noise & $0.372$; $0.28$; $0.16$; $3.1\text{ mV}$ & Log-normal background drive and voltage noise \\
+ & $\Delta g_{\text{adapt,E}}$, $\Delta g_{\text{adapt,I}}$, $\tau_{\text{adapt}}$, $E_K$ & $1.08\text{ nS}$; $1.2\text{ nS}$; $300\text{ ms}$; $-90\text{ mV}$ & Conductance spike-frequency adaptation \\
+\midrule
+\multirow{5}{*}{Synapses \& STP}
+ & $w_{\text{EE}}, w_{\text{EI}}, w_{\text{IE}}, w_{\text{II}}$, spread, $w_{\max}$ & $2.0, 4.0, 4.45, 3.0\text{ nS}$; $1.05$; $20\text{ nS}$ & Median initial weights, log-normal spread, cap \\
+ & AMPA $\tau$, $E_{\text{exc}}$ & $3.55\text{ ms}$; $0\text{ mV}$ & Fast excitatory synaptic conductance \\
+ & NMDA ratio, $\tau_r$, $\tau_d$, $[\text{Mg}^{2+}]$ & $0.28$; $2.0\text{ ms}$; $100.0\text{ ms}$; $1.0\text{ mM}$ & Bi-exponential $\text{Mg}^{2+}$-gated NMDA \\
+ & $\text{GABA}_\text{A}$ $\tau$, $E$; $\text{GABA}_\text{B}$ ratio, $\tau_r$, $\tau_d$, $E$ & $8\text{ ms}$, $-70\text{ mV}$; $0.006$, $20$, $138\text{ ms}$, $-95\text{ mV}$ & Fast and slow inhibitory conductances \\
+ & STP $(U, \tau_{\text{rec}}, \tau_{\text{fac}})$: EE / EI / IE,II & $(0.28, 200, 0)$; $(0.14, 200, 80)$; $(0.28, 260, 20)$ & Two-channel Tsodyks--Markram STP (ms) \\
+\midrule
+\multirow{2}{*}{Layer-5 IB}
+ & \texttt{ib\_frac}, $g_{n,\text{thr}}$, $I_{\text{plat}}$, $I_{\text{sAHP}}$ & $0.25$ (of E); $0.05766\text{ nS}$; $560\text{ pA}$; $90\text{ pA}$ & Fraction of IB cells, threshold, currents \\
+ & $\tau_d$, $\tau_{\text{dur}}$, $\tau_s$, $\alpha_{\text{shunt}}$, \texttt{self\_kick} & $500\text{ ms}$; $700\text{ ms}$; $16\text{ s}$; $38.0$; $0.0$ & Plateau kinetics and $\text{GABA}_\text{B}$ shunting \\
+\midrule
+\multirow{3}{*}{\texttt{fs8\_v2} MEA}
+ & Layout, pitch, $I_{\text{stim}}$, blank & $2\text{--}4\text{--}2$ (8/well); $200\text{ }\mu\text{m}$; $20\text{ nA}$; $2\text{ ms}$ & 32 electrodes/chip, biphasic pulse blanking \\
+ & \texttt{stim\_mode}, $\lambda_{\text{axon}}$, \texttt{term}, \texttt{inh\_scale} & \texttt{axon\_p}; $19.2\text{ }\mu\text{m}$; $40\text{ }\mu\text{m}$; $0.55$; soft $0.25$ & Terminal-free axonal recruitment \\
+ & $A_0$, spread, $d_0$, falloff, thr, dead & $98\text{ }\mu\text{V}$, $0.5$, $50\text{ }\mu\text{m}$, $3.0$; $6\sigma$ ($30\text{ }\mu\text{V}$); $3\text{ ms}$ ($0.5$) & Amplitude falloff + FinalSpark 3~ms dead time \\
+\midrule
+\multirow{3}{*}{\texttt{rev\_mir\_05}}
+ & Reversed STDP $A_+$, $A_-$, $\tau_{\pm}$, $\tau_{\text{forget}}$ & $0.012\times 0.05$; $0.010\times 0.05$; $20\text{ ms}$; $2{,}700\text{ s}$ & Additive reversed E$\rightarrow$E pair STDP \\
+ & Heterosynaptic $\beta$, $\tau_z$, power & $10^{-3}$; $33.7\text{ ms}$; $3.0$ & Postsynaptic cubic restoring pull \\
+ & \texttt{InhibitoryScaling} $\eta$, $\tau_{\text{rate}}$, step, bounds & $3\times 10^{-7}$; $20\text{ s}$; $200\text{ ms}$; $[0.88, 2.5]\times$, $\le 30\text{ nS}$ & Unfloored 600~s resting rate targets \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\section{Complete 19-Metric Biophysical Scorecard}
+Table~\ref{tab:s4_card19} reports all 19 scored rows of the biophysical calibration card across legacy \texttt{v1 base} and frozen Digital Twin v2.0 (\texttt{b2\_a6\_mid}) on tuning seeds \texttt{s0}, \texttt{s1}, and unseen hold-out seeds \texttt{s2--3}.
+
+\input{table_s4_card19.tex}
+
+\end{document}

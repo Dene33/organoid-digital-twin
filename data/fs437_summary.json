@@ -1,0 +1,266 @@
+{
+  "note": "Aggregate summary-only bands across fs437 and fs369 group-days; zero per-organoid, per-day, or raw spike data.",
+  "source": "FinalSpark Neuroplatform (finalspark.com; Jordan et al. 2024, Front. Artif. Intell. 7:1376042)",
+  "fs437_group_days": 4,
+  "fs369_group_days": 60,
+  "v1_spontaneous_summary": {
+    "rate_hz_median": {
+      "v1_model_median": 5.311,
+      "real_pooled_median": 1.612,
+      "real_pooled_p5_p95": [
+        0.425,
+        4.636
+      ],
+      "in_range": false
+    },
+    "burst_rate_per_min": {
+      "v1_model_median": 39.3,
+      "real_pooled_median": 0.85,
+      "real_pooled_p5_p95": [
+        0.0,
+        4.942
+      ],
+      "in_range": false
+    },
+    "burst_duration_ms_median": {
+      "v1_model_median": 40.9,
+      "real_pooled_median": 752.3,
+      "real_pooled_p5_p95": [
+        305.48,
+        2397.8
+      ],
+      "in_range": false
+    },
+    "ibi_cv": {
+      "v1_model_median": 0.321,
+      "real_pooled_median": 1.08,
+      "real_pooled_p5_p95": [
+        0.579,
+        2.554
+      ],
+      "in_range": false
+    },
+    "spikes_in_bursts": {
+      "v1_model_median": 0.799,
+      "real_pooled_median": 0.35,
+      "real_pooled_p5_p95": [
+        0.02,
+        0.594
+      ],
+      "in_range": false
+    }
+  },
+  "metrics": {
+    "rate_hz_median": {
+      "v2_unseen_s23_median": 2.131,
+      "fs437_median": 0.837,
+      "fs437_p5_p95": [
+        0.502,
+        1.355
+      ],
+      "fs437_n": 4,
+      "in_fs437_p5_p95": false,
+      "fs369_median": 1.674,
+      "fs369_p5_p95": [
+        0.421,
+        4.663
+      ],
+      "fs369_n": 60,
+      "in_fs369_p5_p95": true,
+      "tum_median": 1.332,
+      "tum_p5_p95": [
+        0.419,
+        3.408
+      ],
+      "in_tum_p5_p95": true
+    },
+    "burst_rate_per_min": {
+      "v2_unseen_s23_median": 1.75,
+      "fs437_median": 0.05,
+      "fs437_p5_p95": [
+        0.0,
+        0.1
+      ],
+      "fs437_n": 4,
+      "in_fs437_p5_p95": false,
+      "fs369_median": 1.0,
+      "fs369_p5_p95": [
+        0.0,
+        5.057
+      ],
+      "fs369_n": 60,
+      "in_fs369_p5_p95": true,
+      "tum_median": 0.9,
+      "tum_p5_p95": [
+        0.0,
+        4.485
+      ],
+      "in_tum_p5_p95": true
+    },
+    "burst_duration_ms_median": {
+      "v2_unseen_s23_median": 1853.25,
+      "fs437_median": 606.8,
+      "fs437_p5_p95": [
+        386.83,
+        742.535
+      ],
+      "fs437_n": 4,
+      "in_fs437_p5_p95": false,
+      "fs369_median": 873.5,
+      "fs369_p5_p95": [
+        304.16,
+        2410.25
+      ],
+      "fs369_n": 53,
+      "in_fs369_p5_p95": true,
+      "tum_median": 788.6,
+      "tum_p5_p95": [
+        403.84,
+        2066.61
+      ],
+      "in_tum_p5_p95": true
+    },
+    "ibi_cv": {
+      "v2_unseen_s23_median": 1.174,
+      "fs437_median": 0.85,
+      "fs437_p5_p95": [
+        0.816,
+        0.885
+      ],
+      "fs437_n": 2,
+      "in_fs437_p5_p95": false,
+      "fs369_median": 1.133,
+      "fs369_p5_p95": [
+        0.572,
+        2.588
+      ],
+      "fs369_n": 47,
+      "in_fs369_p5_p95": true,
+      "tum_median": 1.049,
+      "tum_p5_p95": [
+        0.195,
+        2.208
+      ],
+      "in_tum_p5_p95": true
+    },
+    "spikes_in_bursts": {
+      "v2_unseen_s23_median": 0.494,
+      "fs437_median": 0.113,
+      "fs437_p5_p95": [
+        0.044,
+        0.189
+      ],
+      "fs437_n": 4,
+      "in_fs437_p5_p95": false,
+      "fs369_median": 0.46,
+      "fs369_p5_p95": [
+        0.02,
+        0.594
+      ],
+      "fs369_n": 53,
+      "in_fs369_p5_p95": true,
+      "tum_median": 0.269,
+      "tum_p5_p95": [
+        0.031,
+        0.691
+      ],
+      "in_tum_p5_p95": true
+    },
+    "n_active": {
+      "v2_unseen_s23_median": 8.0,
+      "fs437_median": 4.5,
+      "fs437_p5_p95": [
+        3.15,
+        5.0
+      ],
+      "fs437_n": 4,
+      "in_fs437_p5_p95": false,
+      "fs369_median": 7.0,
+      "fs369_p5_p95": [
+        4.0,
+        8.0
+      ],
+      "fs369_n": 60,
+      "in_fs369_p5_p95": true,
+      "tum_median": 8.0,
+      "tum_p5_p95": [
+        5.0,
+        8.0
+      ],
+      "in_tum_p5_p95": true
+    },
+    "rate_hz_mean": {
+      "v2_unseen_s23_median": 2.146,
+      "fs437_median": 0.957,
+      "fs437_p5_p95": [
+        0.592,
+        2.239
+      ],
+      "fs437_n": 4,
+      "in_fs437_p5_p95": true,
+      "fs369_median": 2.098,
+      "fs369_p5_p95": [
+        0.593,
+        5.255
+      ],
+      "fs369_n": 60,
+      "in_fs369_p5_p95": true,
+      "tum_median": 1.687,
+      "tum_p5_p95": [
+        0.676,
+        4.148
+      ],
+      "in_tum_p5_p95": true
+    },
+    "ibi_s_median": {
+      "v2_unseen_s23_median": 12.575,
+      "fs437_median": 52.158,
+      "fs437_p5_p95": [
+        29.094,
+        75.222
+      ],
+      "fs437_n": 2,
+      "in_fs437_p5_p95": false,
+      "fs369_median": 13.131,
+      "fs369_p5_p95": [
+        1.25,
+        108.553
+      ],
+      "fs369_n": 47,
+      "in_fs369_p5_p95": true,
+      "tum_median": 11.902,
+      "tum_p5_p95": [
+        5.056,
+        155.529
+      ],
+      "in_tum_p5_p95": true
+    },
+    "recruitment_median": {
+      "v2_unseen_s23_median": 0.375,
+      "fs437_median": 0.633,
+      "fs437_p5_p95": [
+        0.515,
+        0.738
+      ],
+      "fs437_n": 4,
+      "in_fs437_p5_p95": false,
+      "fs369_median": 0.429,
+      "fs369_p5_p95": [
+        0.375,
+        0.6
+      ],
+      "fs369_n": 53,
+      "in_fs369_p5_p95": true,
+      "tum_median": 0.5,
+      "tum_p5_p95": [
+        0.375,
+        0.73
+      ],
+      "in_tum_p5_p95": true
+    }
+  },
+  "in_fs437_count": 1,
+  "in_fs369_count": 9,
+  "in_tum_count": 9,
+  "total_metrics": 9
+}

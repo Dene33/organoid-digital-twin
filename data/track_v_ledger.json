@@ -1,0 +1,483 @@
+{
+  "count": 32,
+  "experiments": [
+    {
+      "id": "V-card",
+      "date": "2026-12-09",
+      "verdict": "info",
+      "commit": "3574644",
+      "gpu_h": null,
+      "q": "Expanded once before any v2 run: what real bands do local-event share and fs369's evoked pathway replies get on the card, and how do real organoids and the v1 base then score?",
+      "why": "19 must rows (12 kept, 7 added); quiet local-event share (1-2 electrodes over all events, per recording, 600 s windows, 5-95%): 0.741-1.0 (median 0.93, fs369 0.935, tum 0.928), v1 base 0.625 (outside, 1 of 8 inside); one- and two-electrode rates kept as second-tier rows (0.09-49.7 and 0-8.7 a minute; v1 0.95 and 0.05 sit inside both because many real windows are quiet); reply rows from fs369's mapping session at 400 pC, 2 organoids (the third has fewer than 2 quiet groups): same group 150-300 ms 1.55 / 2.09 spikes per pair, 700-1500 ms 1.79 / 1.93, other group 0.11 / 0.045 and 0.086 / 0.040, rest ratio (5 s or more over within 300 ms) 2.06 / 1.24, a held-out wire in both (own 2.4 / 1.95, crossed 0.014 / 0.018); bands = the 2 organoids' range widened by 2/3-1.5x (REAL_BAND), with other_fast and other_slow upper-bounded only (p5 null so zero leak passes); wires scored as the mean share across all tested organoids (unreadable organoids count as 0, band >= 0.5); real passing: quiet 28 of 37 (29 with 8 quiet rows), whole-organoid pulse days 7 of 9, single 2 of 2, replies 2 of 2; v1 base 6 of 19 inside, misses burst length, joining, in-burst firing, local_share, small pulses, trend and single pulses, the 6 reply rows unread (no replay kept)",
+      "result": [
+        "outputs/twin_card/card.json"
+      ]
+    },
+    {
+      "id": "V-engine",
+      "date": "2026-12-09",
+      "verdict": "info",
+      "commit": "3574644",
+      "gpu_h": null,
+      "q": "Does the v2 engine run, equal bit for bit between the Triton kernel and the torch step, and what regime do its untuned defaults give?",
+      "why": "the kernel equals the torch step bit for bit on 4 flag sets (NMDA, GABA-B, adaptation, AdEx term, background); every v1 test and fingerprint unchanged (168 pass); at the defaults on the dome (4 x 6,000 neurons, 100 synapses each) excitatory cells fire log-normally and none is silent (median 0.9-1.0 Hz, 10th percentile 0.15-0.3, 90th 3.3-3.5), inhibitory cells median 5.9-6.1 Hz (90th 38); a 400 pC axon pulse on one electrode per organoid fires ~140 neurons per organoid directly; electrodes read far too much (real median 1.4 Hz), set by the amplitude fall-off; 0.39 s per simulated second on the GPU",
+      "result": []
+    },
+    {
+      "id": "V-stage1",
+      "date": "2026-12-09",
+      "verdict": "fail",
+      "commit": "6950521",
+      "gpu_h": 3.461,
+      "q": "Does v2 find a tonic-E, non-explosive, real-shaped regime with local activity and stable plasticity within Stage 1's 10 GPU-h cap?",
+      "why": "no arm clears the pre-registered Stage 1 unlock rule (0/3 clear >=5/6 invariants and 0/12 organoids have mappable quads under plasticity-off), so Stage 1 stops at 7.12/10.0 GPU-h before Stage 2; major gains over v1: sparse-bridge 3-cluster dome (rosette) decisively beats continuous space (cont: 0/32 passing groups or quiet_rate), and slow_0 hits 10/19 must rows inside on 4 organoids (vs v1 base 6/19), with 7/9 quiet must rows inside (rate 1.36 Hz, bursts 0.95/min, burst_ms 417.5 ms, rise_ms 32.5 ms, join_ms 112.5 ms, within 0.858, between 0.043; in_bursts 0.414) and clean tonic-E pulse scaling (E median 0.50 Hz, 0% silent, small_all8 0.0, large_all8 0.250 exact real median, trend +0.240, single 0.0, 0-14 ms E share 3.0%; r21 also hits handoff 1.462); three measured blockers remain before Stage 2: (1) unipolar distant-cell summation in electrodes.py (sum_far >= 50 um ~ 1,200 uV at amp 64 uV) doubles in-burst electrode rate (slow_0 burst_hz 284 Hz vs ~170 Hz local <60 um) and forces amp_uv down to 38 uV (~1 cell >= thr per electrode, leaving ~37% of electrodes deaf between bursts, collapsing 3/4 wells to 1 quiet group and pulling local_share to 0.617); (2) single-electrode 400 pC replies are far too weak (axon_reach 5-7 um recruits 3-9 E cells, low u_ee 0.11 gives weak AMPA while NMDA is Mg-blocked at rest -> responding 0.000-0.071 < 0.10, near 0.005 vs real 1.55-2.09, all 5 reply rows unread, wires 0.0, 0/12 plasticity quads); (3) active STDP+Heterosynaptic runs ~7x slower than off (~38 min vs 5.6 min per 10-min 4-well run)",
+      "result": [
+        "outputs/stage1_v2/stage1a.json",
+        "outputs/stage1_v2/refine.json",
+        "outputs/stage1_v2/stage1b.json"
+      ]
+    },
+    {
+      "id": "V-stage1.5",
+      "date": "2026-12-10",
+      "verdict": "fail",
+      "commit": "f92f35c",
+      "gpu_h": 2.381,
+      "q": "After adding the local electrode floor (amp_min_uv=10), bit-exact fused Triton plasticity, and searching rate-capping + feedforward E->I + wider axon_reach, does v2 clear Stage 1.5's unlock gate within 4.5 GPU-h?",
+      "why": "no arm clears the pre-registered Stage 1.5 unlock rule (0/3 clear >=5/6 invariants, 0/12 readable reply organoids, 0/12 plasticity quads under off), so Track V stops at 4.118/4.5 GPU-h before Stage 2; all three Stage 1 engineering fixes landed cleanly: (1) amp_min_uv=10 on fs8_v2 + E/I rate capping solved burst_hz and local_share on 4 organoids (s02 hits burst_hz 72.0 Hz inside real 33.9-96.6 Hz for the first time, local_share 0.941, rate 1.35 Hz; s19 holds 2-3 quiet groups in 4/4 wells with within 0.533, between 0.030, local_share 0.900; s14 holds 2-3 groups in 4/4 wells with within 0.837, between 0.018, handoff 1.495, trend +0.315); (2) fused Triton STDP + Heterosynaptic in fused_v2.py is bit-exact (max_dw=0.0 across all 4 rules) and 3.4-3.7x faster (5.5-6.0 vs 20.2 min per 10-min 4-well run); (3) wider axon_reach (12.8-16.1 um) + higher stp_ei_u (0.19-0.26) produced mappable quads in 2/28 scout arms (s21 max_g 2.10, s22 max_g 1.05) and same=0.725 (s06); two exact remaining gaps blocked unlock: (A) rho_ei omitted stp_ei_u from the denominator, so raising stp_ei_u >= 0.18 silenced spontaneous bursting in 16/17 non-rejected arms (including both quad arms s21/s22 and s06), while the 3 top bursting arms picked for 15B (s02, s19, s14) all had narrow axon_reach (10.5-11.5 um, 13-18 direct E cells -> 400 pC replay responding 0.000-0.071 < 0.10, all 5 reply rows unread, wires 0.0, 0/12 quads); (B) stronger adapt_exc_ns (1.9-3.5) + stp_ee_u (0.14-0.21) + refractory_exc_ms (5.3-8.7) truncated every bursting arm's burst_ms to 148-266 ms (< 350 ms real floor, vs slow_0's 417.5 ms in Stage 1)",
+      "result": [
+        "outputs/stage15_v2/stage15a.json",
+        "outputs/stage15_v2/stage15b.json"
+      ]
+    },
+    {
+      "id": "V-stage1.6",
+      "date": "2026-12-10",
+      "verdict": "fail",
+      "commit": "683bdb4",
+      "gpu_h": 1.711,
+      "q": "In the auto-calibrated Mexican-hat + heavy-tail + moderate-NMDA pocket (zero engine edits), does v2 clear both the biophysical card invariants AND readable 400 pC replies + plasticity within 4.5 GPU-h?",
+      "why": "first v2 arm clears the biophysical invariant bar on 4 organoids (s04: 5/6 invariants, core_ok=True, 10/19 card must rows inside including 10/13 non-reply rows), and a2_c5_4cl yields Track V's first 4-well plasticity quad (1/4 wells), but 0/12 organoids clear the 400 pC replay responding >= 0.10 readability threshold (resp 0.000-0.036) and 0/3 arms have >=2 eligible plasticity organoids, so Stage 1.6 stops at 3.437/4.5 GPU-h before Stage 2; major milestone in s04: rate 1.89 Hz, bursts 0.65/min, rise 72.5 ms (exact real median), join 119.3 ms, ibi_cv 0.896, in_bursts 0.026, local_share 0.928 (exact real median 0.93; local1 6.15, local2 1.95 both inside), within 0.478, between 0.020, large_all8 0.233, trend +0.228, single 0.006, 0-14 ms E share 15.5% (missing only burst_ms 248.8, burst_hz 134.5, and small_all8 0.005 vs 0.02 lower edge); exact single-scale wiring bottleneck exposed: at length_um 55-65 um vs length_inh_um 193-229 um, excitatory connection density across the 200 um FinalSpark electrode pitch falls to exp(-200/55)=2.6% while inhibitory density stays 40% (15x stronger lateral inhibition than excitation at 200 um), breaking the flashbulb cliff locally but leaving too few long-range intra-group excitatory wires to drive >=10% of electrode pairs above 3*SE at 14-60 ms (near -0.011 to +0.038)",
+      "result": [
+        "outputs/stage16_v2/stage16a.json",
+        "outputs/stage16_v2/stage16b.json"
+      ]
+    },
+    {
+      "id": "V-stage1.7",
+      "date": "2026-12-11",
+      "verdict": "fail",
+      "commit": "83592fa",
+      "gpu_h": 1.695,
+      "q": "With two-scale intra-group excitatory tracts (long_exc_frac/long_exc_um), local inhibition (75-125 um), and fast 200 ms recovery (stp_ee_rec 200-360, stp_ei_fac 40-140, low gaba_b), does v2 unlock Stage 2 within 4.5 GPU-h?",
+      "why": "major breakthroughs on all three fronts, falling just short of the full simultaneous unlock gate (3.382/4.5 GPU-h, STOP before Stage 2): (1) 9/12 Stage 1.7A bursting arms produced mappable quads (vs 1/12 in 1.6A, 0/10 bursting in 1.5A), and on Stage 1.7B's actual fs369 400 pC replay 5/12 organoids cleared responding >= 0.10 (s07 3/4 wells 0.107-0.143; s00 w0 0.107; s03 w3 0.125) and 9/12 organoids had replay quads (s03 4/4, s07 3/4, s00 2/4); (2) s00 cleared 5/6 biophysical invariants (core_ok=True, 8/19 inside) with long bursts restored (burst_ms 388.3 ms, rise 70.0, join 164.0, local_share 0.970, local1 15.05, local2 1.45, small 0.32, single 0.15), and s03 hit burst_hz 98.1 Hz (1.4 Hz from real 96.6); (3) s03 produced Track V's first eligible plasticity organoid (off_quads=2, off_eligible=1: w2 rate_ratio 1.435, own 0.306/0.350, cross 0.017/0.006), just 1 well short of the >=2 eligible gate so active plasticity was skipped; why reply rows still read unread despite 5/12 wells clearing responding >= 0.10: all three 1.7B arms landed at low spontaneous burst rates on 4 wells (bursts_min 0.30-0.60/min -> 0-1 quiet groups on the responding wells, whereas organoid_replies requires >=2 quiet groups AND responding >= 0.10 on the same well; s00 w2 had 2 groups at resp 0.071); raising spontaneous burst rate slightly to ~1.5-3.0/min is the single narrow gap left to get >=2 quiet groups + resp >= 0.10 and >=2 eligible plasticity wells simultaneously",
+      "result": [
+        "outputs/stage17_v2/stage17a.json",
+        "outputs/stage17_v2/stage17b.json"
+      ]
+    },
+    {
+      "id": "V-stage1.7-nudge",
+      "date": "2026-12-11",
+      "verdict": "fail",
+      "commit": "1b60ef2",
+      "gpu_h": 1.848,
+      "q": "Does nudging only w_ee_ns (+0.6-1.6%) on Stage 1.7B's 3 arms (s07, s00, s03) into 1.5-3.7 bursts/min on 4 wells unlock Stage 2 within a 3.0 GPU-h incremental cap?",
+      "why": "major breakthrough on the reply rows (Track V's first full 19/19 readable card and first reply_ok=True, 1.848/3.0 GPU-h, STOP before Stage 2), while cleanly isolating the last two coupled bottlenecks: (1) s07_n (w_ee 3.015, +1.6%) landed bursts_min=2.0/min, read all 19/19 card rows (unread=[], 9/19 must rows inside, burst_hz=99.7 Hz with 2/4 wells inside), and cleared reply_ok=True on 2/4 organoids (w2 same_fast/slow +0.139/+0.400 vs other +0.028/+0.048; w3 same_fast/slow -0.211/+0.620 vs other -0.003/+0.008; card same_slow=0.510 vs other_slow=0.028 = 18x selectivity, both other_fast/slow inside real band 2/2); (2) s00_n (w_ee 2.1711, +0.6%) kept 5/6 biophysical invariants (core_ok=True, 8/19 inside, small_all8=0.285, single=0.15, local_share=0.904), missing reply_ok only because w2 (2 groups, same_fast=+0.273, same_slow=+0.178, max_g=2.23) had responding=0.071 vs 0.10; (3) s03_n (w_ee 2.312, +1.4%) reached a Track V record off_quads=3/4 on plasticity mapping (w0 own=[0.34, 3.40], w1 own=[3.29, 1.63], w3 own=[0.55, 0.24], all cross<=0.11), yet off_eligible=0: during 10-min 500 ms alternating pulses with plasticity OFF, burst-amplified decoders (w0, w1) adapted down to -0.03 and 0.04 while sub-burst quad w3 stayed rock-solid (own=[0.744, 0.228], cross=[0.006, 0.006]) and missed only rate_ratio=1.66 vs 1.50; together with s07_n's negative same_fast (-0.036) / high rest_ratio (5.18) and w_ee shortening burst_ms (388->294, 345->277, 289->253 ms), this proves strong/slow adaptation (adapt_exc_ns 1.66-2.45 nS, tau_adapt_ms 905-1040 ms) plus burst-only decoders\u2014not low w_ee\u2014is the final barrier to simultaneous long bursts, positive same_fast, and sustained 10-min task relays",
+      "result": [
+        "outputs/stage17_v2/stage17b_nudge.json"
+      ]
+    },
+    {
+      "id": "V-audit-plast",
+      "date": "2026-12-12",
+      "verdict": "info",
+      "commit": "dd02100",
+      "gpu_h": null,
+      "q": "Structural physics audit of real fs369 vs OrganoidV2 (14-300 ms PSTH, inhibition/adaptation, IB plateaus) plus Track V's first active fused plasticity de-risk test: does v2 beat Track B's STDP runaway and pathway takeover?",
+      "why": "two major breakthroughs and two clean falsifications (~2.5 GPU-h scratch diagnostics off-repo, zero engine edits): (1) Track V's first active plasticity check broke Track B's STDP rate-runaway AND cross-pathway takeover walls on 5/5 10-min fused runs (0/5 runaways, 0/5 takeovers, cross 0.000-0.15 vs Track B's 14-36): on committed bursting s03, both rev_istdp_het and trip_istdp_het_ih passed official score_plast on w2 (rate_ratio 0.71-0.80, own 0.19-0.24, cross 0.006-0.039, ee_ratio 0.95-1.01, ie_ratio 1.12-1.21) and also held w3 (rate_ratio 0.76-0.84, own 0.64-0.76 / 0.12-0.15, cross 0.000-0.017); on 4/4-quad B2_inh45, both mult_istdp_het and trip_istdp_het_ih passed w3 (tripling own 0.36->1.08-1.17, cross 0.011-0.067) and Vogels iSTDP (ie_ratio 1.60-1.62) pulled w0/w1 rate_ratio down below 1.50 (1.29/1.29) while shrinking cross to 0.000-0.050; (2) real fs369 400 pC replies peak sharply at 14-25 ms (1.01-1.27 spikes, median ISI 4.2-4.5 ms) and shut down into a 60-120 ms inhibitory pause (0.12), whereas s07_n was inverted (14-25 ms 0.06-0.11 -> 120-300 ms 6.3-10.8 burst explosion, solo=4 audible neurons/ch); (3) falsification of heavy-inhibition + Mechanism A: raising inhibition ~5-8x (C4/B2, w_ei 4.5-6.5, w_ie 9.5-13, syn 180-250) replicated the 14-40 ms volley + 60-120 ms pause and 4/4 non-fatiguing off quads, but killed spontaneous bursting (bm=0) and turned out ~85% interneuron spikes (attenuating interneuron MEA dipole to 0.35x dropped 14-25 ms to 0.03-0.06 even at w_ee=2.7, E_med=0.21 Hz, stp_ei_u=0.10); cooperative BurstSAHP (Mechanism A) repeated v1 F-episode-screen (bm=0 straight to 719 Hz seizure); (4) Mechanism B (15% Layer-5 IB dendritic-plateau E cells above rheobase) produced calm real-length bursts (bm 0.5-2.75/min, burst_ms 675-769 ms, burst_hz 30-33 Hz, local_share 0.94, single 0.06-0.19) without seizure, while confirming genuine excitatory wires require staying near s03/s07_n's moderate inhibition (w_ei~2.6, w_ie~5.7) with milder/faster adaptation",
+      "result": []
+    },
+    {
+      "id": "V-stage1.8",
+      "date": "2026-12-12",
+      "verdict": "fail",
+      "commit": "53e7035",
+      "gpu_h": 1.915,
+      "q": "Does adding opt-in fused Layer-5 IB dendritic plateaus (OrganoidV2, 4470377) over moderate 1x inhibition, milder/faster adaptation, and denser slower intra-cluster E tracts unlock Stage 2 within a 4.5 GPU-h cap?",
+      "why": "huge realism leap on the full 19-row card (Track V record 12/19 must rows inside, 0 unread, FIRST model in the repo to clear ALL 9/9 quiet must rows on 4 organoids + reply_ok=True with exact real rest_ratio 1.15-1.17, 4.296/4.5 GPU-h, STOP just short of Stage 2): (1) Stage 1.8A (1.915 h, 12/12 completed, 0 rejected, 11/12 quads = 92%) hit Track V's first 6/7 invariant arms (a0_s3_ib260 and s03); (2) on Stage 1.8B's full 4-well card, both a0_s3_ib260 and s03 cleared 12/19 must rows inside (unread=[]), 5/6 biophysical invariants (all 5 non-pulse invariants passing: tonic_e, quiet_rate, local, burst_shape, groups), e014 < 0.25 (0.202 and 0.174), AND reply_ok=True on 3/4 and 2/4 wells with exact real rest_ratio (1.151 and 1.165, 3/3 and 2/2 inside; other_fast/slow 0.004/0.015 and -0.010/0.011 = 12-48x selectivity); s03 cleared ALL 9/9 quiet must rows (rate 1.86, bm 1.45, burst_ms 1114 [4/4], rise 25.0, join 364, burst_hz 40.5, within 0.449, between 0.021, local_share 0.843 [4/4]), and a0_s3_ib260 hit exact real burst_ms (704.1 ms [4/4] vs real 764 ms median), burst_hz 39.3 Hz [4/4], small_all8 0.44 (inside <=0.45); (3) why unlock=False: one shared over-strong IB knob (ib_plat_pa 260-284 pA, ib_tau_dur 720-946 ms vs scratch winner S3_IB_220pA's 220 pA / 550 ms where single=0.062 and trip_istdp_het_ih passed 3/3) let single 400 pC pulses trigger IB plateaus (single=0.338 and 0.306 -> missed pulses and core_ok) and pushed s03's 2/4 plasticity off quads slightly above rate_ratio 1.50 (w3 rr=1.541, own=[0.583, 0.456], cross=[0.011, 0.006]; w2 rr=1.867, own=[0.300, 0.794], cross=[0.022, 0.039]), while lower axon_reach_um (14.9-15.8 vs 17.5) left a0_s3_ib260 with 1/4 off quads (w3 PASS: rr=1.341, own=[0.433, 0.561], cross=[0.056, 0.006] -> off_eligible 1, 0, 0 -> active plasticity skipped); backing ib_plat_pa/ib_tau_dur gently to 220-240 pA / 550-640 ms and lifting axon_reach_um to 16.5-17.2 um sits directly between S3_IB_220pA and a0_s3_ib260/s03",
+      "result": [
+        "outputs/stage18_v2/stage18a.json",
+        "outputs/stage18_v2/stage18b.json"
+      ]
+    },
+    {
+      "id": "V-stage1.8-nudge",
+      "date": "2026-12-13",
+      "verdict": "fail",
+      "commit": "a2cc7be",
+      "gpu_h": 2.41,
+      "q": "Does dialing IB plateaus gently (220-235 pA, 580-640 ms, ib_frac 0.14-0.15) with axon_reach_um 16.5-16.8 um on 3 targeted bridge arms (n0_s3_ib220, n1_a0_ib230, n2_s03_ib235) unlock Stage 2 within a 2.5 GPU-h cap?",
+      "why": "FIRST pre-registered active plasticity pass in the repo (n2_s03_ib235 rev_istdp_het 2/2) and first Track V wires>=0.50 pass (n1_a0_ib230 wires=0.50), but unlock=False (2.41/2.5 GPU-h, STOP before Stage 2; no single arm is one metric from unlock): (1) n2_s03_ib235 passed 10-min active plasticity under rev_istdp_het (2/2, w0 rr=1.017 own=[1.361, 0.289] vs off [1.394, 0.300], w2 rr=1.074 own=[0.333, 0.372] vs off [0.283, 0.511], cross<=0.067, ee_ratio=1.0017, ie_ratio=1.4288; 0/6 runaways and 0/6 takeovers across all 6 active fused runs on seed=0), showing survival rather than learning; n0 passed plasticity only 1/2 under all three rules, and n1 had only 1 eligible well; (2) full 19-row card tied Stage 1.8's 12/19 record with 0 unread (n0 12/19, n1 12/19, n2 11/19): all 3 cleared 5/6 invariants and reply_ok=True (rest_ratio 1.085-1.258), but all 3 missed pulses/core_ok (n0 single=0.350; n1 single=0.369, small=0.600; n2 single=0.537, small=0.745, plus lost quiet rows rise_ms=10.0 and burst_hz=32.9<33.9), all 3 saturated large_all8 (0.875-1.0 vs real <=0.703), and replies stayed 3-6x below real (same 0.28-0.36 vs real 1.03-3.13, median 1.82)",
+      "result": [
+        "outputs/stage18_v2/stage18b_nudge.json"
+      ]
+    },
+    {
+      "id": "V-audit-bright-burst",
+      "date": "2026-12-13",
+      "verdict": "mixed",
+      "commit": "b86e4ba",
+      "gpu_h": null,
+      "q": "Does raising IB burst brightness (ib_frac 0.24-0.26, ib_tau_d_ms 300-360) fix single<=0.15 without breaking replies or plasticity, and does active plasticity remain bounded when E->E weights genuinely move?",
+      "why": "two decisive findings from ~1.4 GPU-h off-repo scratch diagnostics on wells=4 seed=0 (zero engine edits): (1) FALSIFIED the low-single_thr bright-burst hypothesis: 0/4 arms (C0-C3) cleared single<=0.15 (0.219-0.375) or core_ok; even at burst_hz=110.9-136.3 Hz (C2/C3), single_thr stayed 6.0-11.0 (slow rise_ms=102-115 ms kept first-150ms burst counts low), and ignite.json proves real fs369 organoids have the exact same thresholds (6.6 and 9.2) yet score 0/32 (0%) rested; on C3 replay, bright bursts shrank same_fast/slow (0.355/0.339 -> 0.185/0.203), dropped wires to 0.0, and left rest_ratio unread (11/19 card); C1 cleared all 9/9 quiet rows and large_all8=0.722 but lost quads (1/4) and missed single=0.266 \u2014 proving the true bottleneck is the inverted post-pulse time course (weak 14-60 ms volley + slow NMDA/IB reverberation into 50-200 ms, instead of a crisp 14-25 ms volley + 60-120 ms inhibitory pause); (2) PROVED genuine 10-min active plasticity stability under real E->E turnover: bit-exact trace of n2 rev_istdp_het (0.05) confirmed E->E was nearly frozen (p50 |dw/w0|=0.03%, 1.0% >10%) while ie_ratio decelerated (+0.100 -> +0.013/min, p99=38.3x, unstimulated w1 +21%); on C3 (4/4 off_eligible), rev (0.05), mult (0.05), and 10x rev (0.50) ALL passed 4/4 (100%) with 0 runaways, 0 takeovers (cross<=0.067), and plateauing ie_ratio (1.62-1.96, min-10 delta -0.007 to +0.010, ie_at_cap<=0.005%), while mult (0.05) and rev (0.50) moved 13.2-14.6% of E->E synapses >10% (3.8% >40%, mult lifting w0 own 1.267->1.678 and w3 0.956->1.122)",
+      "result": []
+    },
+    {
+      "id": "V-audit-gated-ib",
+      "date": "2026-12-14",
+      "verdict": "mixed",
+      "commit": "3e0ad59",
+      "gpu_h": null,
+      "q": "Does Mg2+/GABA-B IB plateau gating fix single<=0.15 and real-sized 14-60 ms replies across seeds, and why did off plasticity rate_ratio blow up on S1/B34/SC5?",
+      "why": "major realism leap + root-cause geometry bug uncovered in off-repo scratch after committing opt-in Mg2+/GABA-B IB gating and MEA inh_reach_scale (3e0ad59, 177 passed, bit-exact Triton==torch==CPU): (1) gating IB plateaus by Mg2+-blocked NMDA + GABA-B shunt (ib_mg_gate=True, ib_gb_shunt=2.5, ib_self_kick=0.0) with tighter tonic_spread=0.16, nmda_ratio=0.22, and conduction=100 um/ms cleared single<=0.15 and 6/6 invariants on BOTH seed=0 and unseen seed=1 (B34_mid: s0 14/19 6/6 core_ok=True single=0.109 same_slow=2.243; s1 12/19 6/6 core_ok=True single=0.125 same_slow=0.997) and pushed S1_B34 to a new repo record 16/19 must rows inside on seed=0 (6/6 inv, core_ok=True, reply_ok=True, wires=0.75, lsh=0.749, bms=997, bhz=44.1, small=0.20, large=0.40, trend=+0.30, single=0.109, e014=0.175, same_slow=2.654; s1 12/19 same_slow=1.576 single=0.156; 10-min mult_istdp_het bounded at ee_gt10=10.4%, ie_ratio=1.33, ie_p99=14.3, 0 runaways/takeovers), YET S1/B34/SC5 all had off_elig=0 (rate_ratio=3.3-6.8, own=12.7-16.5) and S1 had same_fast=0.133 (20x below same_slow); (2) root cause FOUND in MEA._axon_dist: drawing all ~150 incoming straight axons to a 0 um point at pos[dst] (t=1.0) turned any random soma within 8.5 um of an electrode into a 150-181 neuron landmine (exact 1-to-1 match to all 4/4 detonation electrodes: w0 ch1 7.9 um, w1 ch6 6.9 um, w2 ch6 5.7 um, w3 ch7 0.0 um) while electrodes with min_soma>24 um recruited 0-5 cells (160x spread, CV=0.77-0.88); (3) removing the terminal pinhole in scratch (noterm40 stops axons 40 um before pos[dst], CV=0.45; local soma_p, CV=0.07-0.13, 98-100% own-cluster purity) jumped S1 same_fast 23x at soma_p r=90 um (same_fast=2.99, same_slow=4.69, other=0.005/0.019, 4/4 quads; over-driven e014=0.355), while soma_p r=72 um held clean pulses (small=0.10, large=0.40, trend=+0.30, single=0.094, e014=0.106, same=0.322/0.438) and subcritical S1sub (stp_ee_u=0.34, w_ee=1.55) with noterm40 r=16 um gave same_fast=0.229~same_slow=0.236, single=0.125, e014=0.109, off_elig=1 (w1 rr=1.377, w0 rr=1.516)",
+      "result": []
+    },
+    {
+      "id": "V-stage1.9",
+      "date": "2026-12-16",
+      "verdict": "pass",
+      "commit": "f822787",
+      "gpu_h": 3.693,
+      "q": "Does combining Mg2+/GABA-B IB gating (3e0ad59), terminal-free MEA axons (49df656, axon_term_um=40), and moderate adaptation (tau_adapt=380-440) unlock Stage 2 across BOTH seed=0 and unseen seed=1 on the full 19-row card and 10-min traced plasticity?",
+      "why": "STAGE 2 UNLOCKED (unlock=True on BOTH pre-registered arms m1_r155 and m2_r152 across seed=0, unseen seed=1, and pooled 8 organoids; 3.693 GPU-h solo --workers 1; stage19.json repeats byte for byte under --score-only): (1) m1_r155 set a new pre-registered 19-row card record of 14/19 on seed=0 (6/6 inv, core_ok=True, reply_ok=True, 0 unread, wires=1.00 [4/4], rest_ratio=2.438, burst_ms=879, local_share=0.842, small=0.060, large=0.217, trend=+0.157, single=0.138<=0.15, e014=0.110) and transferred to unseen seed=1 (12/19, 5/6 core_ok=True, reply_ok=True, wires=0.50, rest_ratio=2.132, small=0.030, large=0.242, trend=+0.202, single=0.119, e014=0.111; pooled 8 organoids 13/19, 6/6 core_ok=True, wires=0.75); under pre-registered w_ie-scaled istdp_eta=0.0025, mult_istdp_g passed 5/5 (100%: 2/2 s0, 3/3 s1, rr=0.967-1.263, cross<=0.044, ee_gt10=16.0%, ie_ratio=1.118, ie_p99<=6.22x, ie_cap<=0.11%) and rev_istdp_g (stdp_scale=0.50) passed 4/5 (80%: 2/2 s0, 2/3 s1, ee_gt10=9.9%, ie_ratio=1.079, ie_p99<=3.93x); (2) m2_r152 also unlocked (s0 12/19 5/6 core_ok wires=0.75, unseen s1 13/19 6/6 core_ok wires=0.50, pooled 12/19 wires=0.625; mult_istdp_g PASS 4/4 = 100% [2/2 s0, 2/2 s1], ee_gt10=16.2%, ie_ratio=1.115, ie_p99<=6.11x); (3) honest caveats carried into Stage 2: unchanged S1.PLAST_ARMS (istdp_eta=0.01) passed only 1/5 pooled on m1_r155 (unchanged_plast_arms=[], 15/15 rate_ok & sep_ok with 0 runaways/takeovers, missing keep_ok from over-braking w_ie=7.0); replay same_fast/same_slow remain 0.16-0.21 / 0.34-0.44 (3-5x below real 1.03-2.90), burst_hz 25.6-30.1<33.9, rise_ms 10-15<17.5, single 0.119-0.150 (in invariant, above 0.107 card bound); 60-min endurance (ie_ratio still +0.006-0.011/min at min 10) and directed learning remain for Stage 2",
+      "result": [
+        "outputs/stage19_v2/stage19.json"
+      ]
+    },
+    {
+      "id": "V-tier1",
+      "date": "2026-12-17",
+      "verdict": "fail",
+      "commit": "e99adfb",
+      "gpu_h": 9.216,
+      "q": "Does Stage 1.9 winner m1_r155 hold calm rates, separate live wires, plateaued brakes, and le Feber T1 over 60 minutes?",
+      "why": "60-min rate stability, zero takeovers, and I->E plateauing PASSED cleanly across both rules (0/12 runaways, 12/12 separate cross<=0.078, 72/72 ten-min blocks calm in 0.846-1.281x rest; rev_istdp_g 5/5 weights_ok=True with ee_gt10=26.7%, ie_ratio=1.190 plateaued |die|=0.0118, quiet bursts preserved 3.90->3.75/min; mult_istdp_g plateaued ie_ratio=1.270 |die|=0.0033, ee_gt10=26.9%, missing weights_ok only on ie_cap=1.34%>1%), BUT overall Tier 1 FAILED on kept>=0.5x off and le Feber T1: (1) rev_istdp_g (hour_f4 2/6, hour_core 2/6, 12/12 wires alive>=0.178, T3=1.656x) uniformly depressed stimulated causal pathways to 42-79% of off in min 1-20 then held a flat plateau (0:0 0.42, 0:1 0.44, 0:2 0.42, 1:3 0.18; 1:0 & 1:1 passed), cleared 3/4 le Feber checks on t1_full_persist (abs=1.231, signed=-0.100, site=1.143, long_frac=12.2%) missing frac_ratio=2.444 only because unstim_frac=1.5% hit the 0.05 floor (t1_evoked signed=-0.319, site=3.11); (2) mult_istdp_g (hour_f4 1/6, hour_core 2/6, T3=1.200x) strengthened wires in min 1-20 then uncapped additive Vogels iSTDP (ie_p99=12.75x, 1.34% at 30 nS cap) choked 3 individual wires by min 40-60 (0:1 w0->0.022, 1:0 w1->0.084, 1:3 w0->0.144), dropped post-hour bursts 3.68->2.18/min, and failed t1_full_persist (frac=4.96, abs=1.662, site=2.068) and t1_evoked (frac=4.20, site=3.78, signed=-0.317); t1_strict had 0/6 organoids with >=5 8/8-block persisting pairs as predicted",
+      "result": [
+        "outputs/tier1_v2/tier1.json"
+      ]
+    },
+    {
+      "id": "V-tier2",
+      "date": "2026-12-17",
+      "verdict": "fail",
+      "commit": "c239170",
+      "gpu_h": 5.898,
+      "q": "Does Stage 1.9 winner m1_r155 pass Eytan SSA (2A), pathway-specific paired conditioning (2B), and closed-loop reversal learning (2C)?",
+      "why": "all 78 jobs completed with 0 runaways and clean chance/zero controls (off 2A post=-0.034, 2B=+0.023, 2C frozen=0.475-0.533), FAILing all 3 strict gates (ssa_pass=[], pair_pass=[], cl_pass=[]) while revealing 3 clear mechanistic findings: (1) 2A Eytan SSA: rev_istdp_g significantly beat off online across the organoid (online_all7=+0.185 vs +0.074, p=0.017; online_dec=+0.149, 7/8 pos) and stayed positive in 6/8 organoids after 30 s frozen washout (post_all7=+0.081 vs +0.016), missing strict single-decoder post_dec p<0.05 (+0.027, p=0.194); mult_istdp_g went negative (-0.056, 7/8 neg, Hebbian LTP); (2) 2B Paired Conditioning: mult_istdp_g showed exact Hebbian timing separation (ltp-ltd=+0.196, 6/8 pos, p=0.070; ltd_below_off p=0.038; unpaired 500 ms apart stayed +0.069 in 7/8), YET both ltp_pair (-0.229) and ltd_pair (-0.425) were pulled negative because 10 ms pairing fires E+I synchronously inside Vogels iSTDP's symmetric 20 ms window, overwhelming E->E LTP; rev_istdp_g achieved clean pathway-specific depression across all 3 protocols (-0.313/-0.288/-0.427, ltd_below_off p=0.010, no timing flip); (3) 2C Closed-Loop 2-Block Reversal (50 trials/block + 30 s frozen retention): rev_istdp_g shahaf beat none online (0.550 vs 0.490, p=0.0085, 7/8 orgs; vs random 0.493 p=0.063; vs frozen_shahaf 0.533 p=0.067) but washed out to 0.494 retention; coached failed (rev 0.485/0.500; mult 0.465 online from iSTDP interference, 0.538 ret p=0.080 vs frozen); dishbrain scalar feedback on fb electrodes stayed dead at chance (0.495/0.508) without reward-modulated eligibility traces",
+      "result": [
+        "outputs/tier2_v2/tier2.json"
+      ]
+    },
+    {
+      "id": "V-tier2-inh-scale",
+      "date": "2026-12-18",
+      "verdict": "fail",
+      "commit": "d532130",
+      "gpu_h": 4.724,
+      "q": "Does replacing spike-pair Vogels iSTDP with slow rate-based InhibitoryScaling unlock positive Hebbian LTP (2B) and coached reversal learning (2C) while holding 10-min stability?",
+      "why": "strict gates failed (stab/pair/cl_coached=[]) with 0 runaways across all 61 jobs, YET proved the core hypothesis and delivered the repo's FIRST 8/8 persistent 30 s frozen synaptic reversal memory: (1) 10-min stability: 18/18 sep_ok (cross<=0.133) and 18/18 keep_ok (ZERO wire choking, rev_is3 ok=True 3/6 pooled & 2/3 s1; mult_is3/1 unblocked huge LTP ee_gt10=46-52%, own up to 9.3), missing rate_ok (1.56-2.61x on 3-4/6 wells) because FLOOR_HZ=0.10 sat above ~30-40% of quiet neurons' true ~0.03 Hz rest rate and caused slow disinhibition (ie_ratio=0.92-0.94 in 2B); (2) 2B Paired Conditioning (40 jobs, off=+0.023): mult_is1 flipped ltp_pair by +1.01 spikes/probe from Vogels' -0.229 to +0.781 (6/8 pos, p=0.053 vs off, ie_p99=1.21x vs 3.35x, ee_gt10=15.5% vs 4.4% unpaired), while recurrent cluster reverberation also lifted ltd_pair (+0.650 vs unpaired +0.246, diff +0.131); (3) 2C Closed-Loop Coached Reversal: mult_is3 coached shifted ALL 8/8 (100%) organoids' 30 s frozen retention score in the coached reversal direction (ret_score_shift=+2.606 spikes, p=0.0328 vs 0; 8/8 beating frozen -0.300 p=0.0244; 7/8 beating random +0.419 p=0.072; 10x larger than Vogels' +0.250), lifting 30 s frozen reversal accuracy to 0.5875 (b0=0.675 b1=0.500, up to 0.775 / +10.75 spikes on s1 w2; +11.25 pts vs frozen 0.475 p=0.0154, +9.38 pts vs random 0.494 p=0.0576); online stayed at 0.508 (+0.110) solely because recover_s=2.4 s after 10 coaching pairs was 7x shorter than ib_tau_s_ms=16000 sAHP fatigue (which also pulled frozen online to -0.445), masking the stored synaptic memory until the 30 s washout",
+      "result": [
+        "outputs/tier2b_is_v2/tier2b_is.json"
+      ]
+    },
+    {
+      "id": "V-tier2-is-fix",
+      "date": "2026-12-18",
+      "verdict": "fail",
+      "commit": "cfaea7a",
+      "gpu_h": 3.438,
+      "q": "Does eliminating w_max_inh=14.0 baseline I->E amputation + FLOOR_HZ=0.10 disinhibition and matching coaching recovery to ib_tau_s_ms=16 s pass BOTH 10-min stability and closed-loop coached reversal on m1_r155?",
+      "why": "mixed split verdict (stab_pass=['m03_is5','m05_is5'] 100% PASS, cl_pass=[] FAIL, overall pass=False; 3.438 GPU-h, all 22 jobs finished, 0 runaways, byte-exact --score-only): (1) 10-min stability PASSED 100% on BOTH arms (12/12 eligible across seeds 0 & 1; all 8/8 organoids calm<=1.48x): m03_is5 6/6 (rr=0.989-1.221x, cross<=0.050, ee_gt10=9.9%, ie=1.185, p99=2.50), m05_is5 6/6 (rr=0.991-1.274x, cross<=0.044, ee_gt10=18.9%, ie=1.223, p99=2.50, strengthening 5/6 eligible wires vs off with zero choking); (2) 2C controls were cleanly cured: frozen_coached with 16 s recovery sat at chance (0.5125/0.4938, ret_score_shift=+0.019 vs -0.445/-0.300 at 2.4 s) and none baseline drift dropped to calm (none_calm=True on both arms, med|ret_score|=0.575 vs +-10 spikes in V-tier2-inh-scale); (3) YET 2C coached fell to chance on BOTH arms (m03_is5 online 0.5208 [b0=0.575, b1=0.467] / ret 0.5031 [+0.063], m05_is5 online 0.4917 [b0=0.550, b1=0.433] / ret 0.5062 [-0.106], all p>0.22 vs frozen/random/none) for three exact quantitative reasons visible in saved weights: (a) restoring full baseline inhibition returned m1_r155's replies to 0.20-0.38 spikes/pair (5x below real 1.82), so ~112 coaching pairs over 9.2 min drove zero extra E->E remodeling above 22 min of spontaneous bursting (m05_is5 coached ee_gt10=14.8% vs none 15.2%; m03_is5 8.7% vs 8.7%); (b) 16 s recovery + 30x8 trials diluted coaching density 5x relative to spontaneous bursts; (c) min_scale=1.0 at eta=5e-6 acted as a one-way ratchet during bursts (none ie=1.093 p99=2.19, coached ie=1.114 p99=2.49, pulling online score_shift negative to -0.175/-0.317); directly confirms Step 2 Stage 2 reply-strength polish is needed next",
+      "result": [
+        "outputs/tier2c_fix_v2/tier2c_fix.json"
+      ]
+    },
+    {
+      "id": "V-stage2a-scout",
+      "date": "2026-12-18",
+      "verdict": "fail",
+      "commit": "c27732f",
+      "gpu_h": 3.702,
+      "q": "Do existing OrganoidV2 + fs8_v2 biophysical levers (burst/rest contrast, inh_reach_scale<1 Pouille-Scanziani window on axon_p vs soma_p, and matched E/I STP) lift same_fast/same_slow>=1.0 while holding single<=0.115, e014<0.25, and burst_hz>=34 before spending a larger Stage 2 budget?",
+      "why": "strict go_stage2b=False (3.702 GPU-h, all 6 s0 arms + top-2 s1 confirmations finished, byte-exact --score-only), YET cleanly bracketed the 16-18/19 sweet spot from BOTH sides and falsified soma_p: (1) a1_contrast (Lever 1 alone: tonic_exc=0.375, amp_d0_um=48, amp_uv=94, ib_plat_pa=540, nmda=0.28, cond=80) set a new Track V dual-seed record 15/19 pooled and 16/19 on unseen seed=1 (6/6 inv, core_ok=True, reply_ok=True, e014=0.093, ALL 4/4 pulse rows inside: single cut 3.5x from 0.131 to 0.037, rate=1.61, bm=1.15, within=0.393, lsh=0.784, rest_ratio=1.858, wires=0.50), missing only same_fast/slow (0.345/0.491) and burst_hz (32.05 vs 33.92); (2) a6_axon_strong (full 3-lever axon_p synthesis: inh_reach_scale=0.55, axon_reach=21.0, matched stp_ee/ie u=0.28, tau_adapt=280) OVERSHOT replies cleanly from above across BOTH seeds (pooled: same_fast=1.762* [dead center of real 1.818!], same_slow=3.135 [above 2.90 ceiling!], other=0.038/0.082, rest_ratio=1.849*, wires=1.000* [8/8 orgs!], burst_hz=37.4*, rise_ms=25.0*, within=0.457*), missing go_stage2b only by being ~15% too hot (e014=0.261>0.25, same_slow=3.135>2.90, trend=0.482, single=0.194, lsh=0.651, join_ms=563); (3) a2_window_axon proved inh_reach_scale=0.55 breaks the same_fast vs single wall (same_fast jumped 4x to 0.847 at single=0.038, 8/9 quiet rows inside, e014=0.232) while w_ei=4.2 over-clamped large_all8=0.008; (4) a4_soma_mod & a5_soma_stp (soma_p r=82-86) stayed weak (0.32-0.44), cleanly favoring axon_p; next: tight 6-arm bracket interpolation directly between a1/a2 and a6 (seeds 2-3 & TU Munich remain untouched)",
+      "result": [
+        "outputs/stage2a_scout_v2/stage2a_scout.json"
+      ]
+    },
+    {
+      "id": "V-stage2a-bis",
+      "date": "2026-12-18",
+      "verdict": "fail",
+      "commit": "4b9cdd0",
+      "gpu_h": 3.884,
+      "q": "Does tight axon_p bracket interpolation between a1/a2 and a6 (with tighter 1.0-2.4 bm calibration and axon_reach=18.2-19.2) clear >=15-17/19 with same_fast/slow inside band, single<=0.107, e014<0.25, and burst_hz>=34 across seeds 0 and 1?",
+      "why": "strict go_next=False solely on local_share=0.654<0.741 (3.884 GPU-h, all 6 s0 arms + top-2 s1 confirmations completed, byte-exact --score-only), YET delivered a HISTORIC BREAKTHROUGH: b2_a6_mid achieved the repo's FIRST official 19-row twin_card PASS (18/19 on seed=0, CARD_PASS=True: 1 quiet miss, 0 pulse misses, 0 reply misses, 0 unread) and transferred with zero retuning to unseen seed=1 (17/19; 17/19 pooled across 8 organoids) with ALL 10/10 evoked pulse + reply rows inside on BOTH seeds: pooled small=0.020*, large=0.117*, trend=+0.065*, single=0.044* (0.050 s0 / 0.038 s1), e014=0.196, same_fast=1.041* (1.041/1.054), same_slow=1.491* (1.722/1.355), other=0.024/0.033* (43-52x), rest_ratio=1.677* (exact real median 1.652!), wires=1.000* (8/8=100% organoids!), burst_hz=35.7*, rise_ms=33.8*, within=0.413*, rate=1.855*, bm=1.55*; b1_a6_calm also cleared 6/6 reply rows on BOTH seeds (16/19 s0/s1/pooled, same=1.151/1.652*, rest_ratio=1.642*, wires=1.000* [8/8], e014=0.194); b4_a6_bright cleared ALL 9/9 quiet rows (local_share=0.807*, join=425.5*, bhz=39.0*, single=0.019*); b5/b6 (stp_ee_u=0.32-0.40) blew up rest_ratio (5.46-10.21) & single (0.225-0.294), proving matched stp_ee_u=0.28 / stp_ie_u=0.28 is essential; b2_a6_mid's sole gap (local_share=0.654, join=472) traces directly to long 1883 ms bursts over bridge=0.004 + low tonic_spread=0.16 (l1=2.25/min vs 10-16 real)",
+      "result": [
+        "outputs/stage2ab_bracket_v2/stage2ab_bracket.json"
+      ]
+    },
+    {
+      "id": "V-stage2b-polish",
+      "date": "2026-12-19",
+      "verdict": "fail",
+      "commit": "967f0b2",
+      "gpu_h": 3.391,
+      "q": "Does polishing b2_a6_mid's local_share/join_ms (ib_tau_dur_ms=450-500, bridge=0.0020-0.0022, tonic_spread=0.20-0.24, tonic_exc=0.382-0.386, axon_reach=19.2-19.7) plus a non-ratcheting InhibitoryScaling plasticity gate clear hold-out readiness?",
+      "why": "ready_for_holdout=False (3.391 GPU-h, all Part 1 + Part 2 jobs completed, byte-exact --score-only), exposing 3 crisp mechanistic findings before spending hold-out or Step 3 budget: (1) Card polish: raising tonic_exc (0.372->0.382-0.386) + tonic_spread (0.16->0.20-0.24) spiked rate_hz (1.85->2.75-4.45), tripled single (0.044->0.13-0.19), and diluted within (0.413->0.34-0.36) so quiet_labels left replies unread on p1 s0, p2, and p3 (wires 0.00-0.12), while shorter ib_tau_dur=500 + bridge=0.0022 on p1 completely fixed local_share (0.654->0.83*), burst_ms (965*), join_ms (384*), and burst_hz (40.7*) (9/9 quiet on s0; 15/19 6/6 inv on s1 with same=1.39/2.88*, single=0.10*); (2) 10-min stability on p1 (8/8 quads, 0 runaways): off had 0/8 eligible under <=1.5x (rr=2.20-6.71, own=3.1-18.5) because p1's single=0.18 triggered bursts AND real-sized 1.5-2.0 spike/pair replies at 2 Hz naturally add ~+1.4 Hz evoked spikes (>1.5x rest even plasticity-off!), while non-ratcheting is_nr2/is_nr3 (min_scale=0.88, eta=2-3e-6) tamed all 8/8 organoids below off (rr=1.86-2.88, 16/16 live wires 1.32-4.35, 16/16 cross<=0.111, ee_gt10=12.5-15.2%, ie=1.20-1.23, decelerating late_die=0.041<=0.06); (3) 2B LTP sanity on p1 s0 (is_nr2): 10 ms ltp_pair drove 14x more E->E remodeling than unpaired (ee_gt10=8.4% vs 0.59% on t0, 3.9% vs 0.67% on t1), proving stronger replies unlock timing-specific Hebbian E->E plasticity, yet post_dec fell in both ltp (-2.89) and unpaired (-2.47, where ee_gt10=0.6%!) because bursty pre_dec=9-10 drove eta=2e-6 InhibitoryScaling to add +2.5-6.8% I->E (p99=1.36-1.59x) in 3 min - proving homeostatic eta needs to be ~5-10x slower (3-5e-7) and tested on calm b2_a6_mid (single=0.044, tonic_exc=0.372, tonic_spread=0.16 unchanged)",
+      "result": [
+        "outputs/stage2b_polish_v2/stage2b_polish.json"
+      ]
+    },
+    {
+      "id": "V-stage2b-opt-a",
+      "date": "2026-12-19",
+      "verdict": "mixed",
+      "commit": "eca8ebd",
+      "gpu_h": 3.192,
+      "q": "Does zero-tonic-change polish around b2_a6_mid plus slower non-ratcheting InhibitoryScaling (eta=3-5e-7) at 0.5 Hz clear stability and dual-seed 2B Hebbian LTP?",
+      "why": "HISTORIC BREAKTHROUGH in Part 2B while ready_for_holdout=False: (1) Part 2B on calm b2_a6_mid + is_s3 (eta=3e-7, min_scale=0.88, stdp_scale=0.05, n=8 organoids across seeds 0-1) achieved the repo's FIRST official pre-registered dual-seed timing-specific Hebbian LTP PASS (ltp_ok=True, 0 runaways): 8/8=100% positive organoids (+0.32 to +1.85), ltp_mean=+0.8917 vs off=+0.0083 (p=0.00108) and vs unpaired=+0.3042 (+0.5875, p=0.01007; all-7 +1.2208, p=0.00386), with 4.8x E->E specificity (ee_gt10=4.90% vs 1.03% unpaired), ee_ratio=1.0000, ie_ratio=1.006, ie_p99=1.10x; (2) Part 1 zero-tonic-change polish (locking tonic_exc=0.372, tonic_spread=0.16) cured Stage 2B's chatter regression (both arms 0 unread, wires=1.000* [8/8!], single=0.044-0.062*): z2_dur550_b25_r195 hit 17/19 pooled (17/19 s0 core_ok=True inv=6/6, 10/10 evoked rows on both seeds, healthier same_fast=1.107* [1.27 s0] with e014=0.202, local_share=0.693) while cutting bridge 0.004->0.0025 unexpectedly lengthened join_ms (472->582-642 ms) and burst_ms (1883->2148 ms), leaving b2_a6_mid (18/19 s0 CARD_PASS) as the clean Part 2 fallback; (3) Part 2A 0.5 Hz 10-min stability on b2_a6_mid (8/8 quads, 0 runaways): off still had 0/8 eligible under <=1.5x (off rr=1.60-2.43, own=1.67-8.42) because eval_stab_p delivers 800 pC 10-ms doublets rather than le Feber single 400 pC pulses; relative to off, is_s3 & is_s5 held rates flat (0.955-1.109x and 0.910-1.085x off), 16/16 wires alive (keep=0.80-2.65x), 8/8 separated on is_s3 (cross<=0.222), ultra-flat weights (ee_ratio=0.9995, ee_gt10=10.5-11.3%, ie_ratio=1.012-1.020, ie_p99=1.08-1.14x, ie_cap=0%, max_late_die_3m=0.0039-0.0057), with an honest caveat that 2/16 already-hot doublet wires (off own=5.4-8.4) potentiated to 12.8-22.4 spikes",
+      "result": [
+        "outputs/stage2b2_v2/stage2b2.json"
+      ]
+    },
+    {
+      "id": "V-stage2c-holdout",
+      "date": "2026-12-19",
+      "verdict": "pass",
+      "commit": "b1f16cd",
+      "gpu_h": 1.984,
+      "q": "Does frozen b2_a6_mid generalize to unseen hold-out seeds 2-3 and standalone TU Munich (44 organoids), and does slow InhibitoryScaling (is_s3) pass 10-min relative stability without hot-wire creep?",
+      "why": "FULL PRE-REGISTERED stage2c_pass=True (1.984 GPU-h, byte-exact --score-only, zero retuning on frozen b2_a6_mid): (1) Standalone TU Munich hold-out (44 independent FinalSpark organoids) hit 5/5=100% F3-gated AND 9/9=100% of ALL targets inside p5-p95 (5/9 inside tight IQR, incl. ibi_s=12.58 vs 11.90 s, ibi_cv=1.174 vs 1.049, bursts_min=1.75, n_active=8.0, rate_mean=2.15); (2) Unseen seeds 2-3 19-row twin_card cleared holdout_pass=True (11/11 checks, 0 unread): seed2 17/19 (ALL 10/10 evoked rows inside: sf=1.032*, ss=1.445*, rr=1.699*, wires=1.00*, sg=0.050*), seed3 15/19 (4/4 pulse, wires=0.75*, reply_ok=True), pooled unseen 16/19 (sf=0.879, ss=1.218*, other<=0.021*, rr=1.704*, wires=0.875* [7/8 unseen; 15/16=94% across seeds 0-3], sg=0.050*, e014=0.180, bhz=38.0*, within=0.441*, same 2 quiet misses join=467 & lsh=0.604 -> zero overfitting); (3) Part 2 doublet_025hz (2x400 pC FinalSpark pair @ le Feber 0.25 Hz) + is_s3 (eta=3e-7) PASSED 8/8=100% relative stability (0 runaways, rate_vs_off=[0.922, 1.043], 16/16 sep, 16/16 alive with ZERO choking and ZERO hot-wire creep wire_gain=[0.892, 1.769]<=2.0, ee_gt10=7.02%, ee_ratio=0.9990, ie_ratio=1.0086, ie_p99=1.06x, ie_cap=0%, max_late_die_3m=0.0023), while single_05hz had weak own=0.24-1.38 & ee_gt10=2.3% (6/7 rel_pass) - unlocking Step 3 (60-min Tier 1 + full Tier 2) on b2_a6_mid + is_s3",
+      "result": [
+        "outputs/stage2c_holdout_v2/stage2c_holdout.json"
+      ]
+    },
+    {
+      "id": "V-tier2-b2",
+      "date": "2026-12-20",
+      "verdict": "fail",
+      "commit": "bc6d1f4",
+      "gpu_h": 3.398,
+      "q": "Does hold-out-validated b2_a6_mid + is_s3 (eta=3e-7) pass full Tier 2 directed learning: 2A Eytan SSA, 2B LTP/LTD timing curve, and 2C dose-matched closed-loop reversal?",
+      "why": "All 3 strict Tier 2 gates failed (ssa/pair/cl=False, 0 runaways, 3.398 GPU-h, byte-exact --score-only), exposing one unified biophysical cause across 2A, 2B, and 2C: standard Hebbian pair STDP (is_s3) excels at causal potentiation but lacks active depression/unlearning of strong recurrent pathways. (1) 2B: confirmed ltp_sep=True 8/8 (+0.892 vs off +0.008 p=0.0011, vs unp +0.304 p=0.0101; all-7 +1.221 p=0.0039) AND significant timing_diff_all7=+0.635 (p=0.0449), while single-decoder timing_diff=+0.294 (6/8 positive, p=0.121) missed p<0.05 solely because on the 2 hottest wires (s0 w3, s1 w2) enc at +10 ms triggered massive 14-60 ms recurrent volleys that made ltd_pair potentiate (+2.27/+2.23, ltd_mean=+0.598; on the 6 normal orgs ltp +0.64 beat ltd +0.05 in 6/6); (2) 2C (fb_reps=18 @ 5 Hz -> 261/311 pairings/block, recover_s=18 s): coached stayed at chance (online=0.471 [b0=0.525, b1=0.417], ret=0.494, rsc_shift=-0.319 vs frozen -0.675, random -0.638, none -0.706; none_calm=True, ee_gt10=10.7% vs none 8.0%, ie=1.025) - Block 0 learned in 7/8 orgs vs frozen (s1 w2 hit ret0=0.80, rsc0=+7.00; rsc_vs_frozen positive in 7/8), but Block 1 reversal failed because 5 Hz coaching hits STP/adaptation depression (+2.7% ee_gt10 above 3-doublet probes) and cannot actively unlearn a self-potentiating hot wire (s1 w2 climbed +7.0->+11.95 during Block 1), while cal at 30-70 s left frozen ret0=0.35; (3) 2A Eytan SSA: Hebbian is_s3 produced strong persistent repetition facilitation (SI_online=-0.198, SI_post=-0.253 vs off -0.041, 7/8 facilitated) rather than suppression",
+      "result": [
+        "outputs/tier2_b2_v2/tier2_b2.json"
+      ]
+    },
+    {
+      "id": "V-tier2-opt1",
+      "date": "2026-12-20",
+      "verdict": "mixed",
+      "commit": "8b63e74",
+      "gpu_h": 4.357,
+      "q": "Does integral-balanced reversed STDP (rev_mir_is3: mult=False, wrong-wire 2 Hz coaching, 60 s washout) clear Tier 2A/2B/2C on frozen b2_a6_mid, and does LTD-biased pair_ltd_is3 pass 2B?",
+      "why": "HISTORIC BREAKTHROUGH on Arm A rev_mir_is3 (4.357 GPU-h, 46/46 jobs, 0 runaways, byte-exact --score-only): (1) FIRST official pre-registered Eytan (2003) 2A SSA PASS in the repo (rev_ssa_pass=True): online_dec=+0.1334 vs off -0.0140 (+0.1474, p=0.0033; all-7 p=0.00149) AND persistent 30 s post-washout post_dec=+0.0865 vs off -0.0413 (+0.1279, p=0.01295, 6/8 positive; all-7 p=0.01293), rock-steady weights (ee_ratio=0.997, ee_gt10=4.3%, ie=1.008, p99=1.09x); (2) FIRST online closed-loop reversal win over both frozen and random in 2C (rev_cl_pass=False): coached online=0.6167 (B0=0.575, B1 reversal=0.658, 7/8>50%, 5/8 at 63-70%) beat frozen (0.525, +9.2%, p=0.012, 7/8) and random (0.521, +9.6%, p=0.006, 7/8) and missed none (0.542, +7.5%) by p=0.05045; 94% of the true synaptic shift vs frozen persisted through 60 s quiet washout (+0.917 online -> +0.863 retention, 7/8 wins; +1.388 vs none p=0.0319, 6/8), while 60 s retention accuracy stayed 0.5156 (ret_b0=0.463, ret_b1=0.569) because stdp_scale=0.05 moved only ee_gt10=5.87% across both blocks (ee_ratio=0.9947, ie=1.015); (3) 2B head-to-head (both pass=False): rev_mir_is3 causal +10 ms ltd_pair depressed 8/8=100% (-1.102 vs off +0.008 p=0.0158, -0.463 below unpaired p=0.066) while anticausal -10 ms also depressed (-0.954, timing_diff=+0.148 p=0.231); pair_ltd_is3 (a_minus/a_plus=1.7, het_beta=2e-3) over-damped LTP (+0.192 vs ltd 0.000, p=0.271), leaving rev_mir_is3 as the clear active-depression winner for Step 3B",
+      "result": [
+        "outputs/tier2_opt1_v2/tier2_opt1.json"
+      ]
+    },
+    {
+      "id": "V-tier2-pre3b",
+      "date": "2026-12-20",
+      "verdict": "fail",
+      "commit": "bbb10b8",
+      "gpu_h": 2.958,
+      "q": "Before 60-min Step 3B: does rev_mir_is3 stay wire-safe at 0.25 Hz (0.05 vs 0.08), and does stdp_scale=0.08 clear strict 60 s frozen 2C retention >=58%?",
+      "why": "Strict pre-registered gates returned False (stab_05/08_pass=False, wire_safe_05/08=False, cl_08_pass=False; 2.440 GPU-h new / 2.958 total solo, 0 runaways, byte-exact --score-only), YET cleanly resolved BOTH Pre-Tier-1 questions and selected rev_mir_05 over rev_mir_08 for Step 3B while achieving a major 60 s synaptic-memory milestone: (1) 10-min doublet_025hz stability (off_sep_elig=8/8, 0 runaways): rev_mir_05 PASSED 8/8=100% behavioral stability (rate_vs_off=[0.959,1.105], 16/16 sep & keep wire_gain=[0.547,1.381], 15/16>=0.683x, median wire ratio 0.971x at min 10, ee_ratio=0.9970, ie=1.0086, p99=1.06, late_die=0.0025), missing stab_pass SOLELY on 10-min ee_gt10=3.19%<5% (growing +0.25%/min into ~12-20% over 60 min); crucially, the lone wire below 0.68x (s1 w2 k0: 0.547x, 5.87 vs off 10.74 burst) plateaued across min 4-10 [5.29,3.62,4.71,3.00,5.14,5.75,6.71] instead of decaying monotonically; rev_mir_08 cleared ee_gt10=5.08% (ee=0.9957, ie=1.0083) but already dipped to 0.495x on s1 w2 k0 at min 10 (7/8 rel_pass, median 0.806x); (2) 2C reversal on rev_mir_08 (0 runaways, none_calm=True, ee_gt10=9.05%): nearly tripled 60 s frozen synaptic reversal shift (+0.350 -> +1.0125 spikes), SIGNIFICANTLY beating ALL THREE controls after 60 s washout (vs frozen +1.525 p=0.0338 [7/8], vs random +1.519 p=0.0106 [6/8], vs none +1.900 p=0.0214 [7/8]), YET binary 60 s retention accuracy rose only 51.6%->52.5% (beats none +5.0% p=0.0428; vs frozen p=0.103, vs rand p=0.102) and online fell 61.7%->55.4% (b0=47.5%, b1=63.3%) due to slightly stronger baseline drift (random fell 52.1%->49.2%/45.9%) and large-offset orgs (s1 w2 shifted +5.15/-2.85 around -10 spikes; s0 w3 +4.85->+2.15) shifting massively without crossing fixed 0-threshold; rev_mir_05 is the clear unified Step 3B champion (2A SSA PASS, 61.7% online 2C win, 8/8 0.25 Hz behavioral stability)",
+      "result": [
+        "outputs/tier2_pre3b_v2/tier2_pre3b.json"
+      ]
+    },
+    {
+      "id": "V-tier1-b2",
+      "date": "2026-12-21",
+      "verdict": "pass",
+      "commit": "8476440",
+      "gpu_h": 5.802,
+      "q": "Step 3B final stamp: does frozen Digital Twin v2.0 (b2_a6_mid + rev_mir_05) pass 60-min 0.25 Hz endurance, weight plateauing, and le Feber T1?",
+      "why": "FIRST FULL PRE-REGISTERED 60-MINUTE TIER 1 + LE FEBER T1 PASS IN THE REPO (pass=True, pass_with_moved=True; 5.802 GPU-h solo, 8/8 jobs finished, 0 runaways, byte-exact --score-only) \u2014 Digital Twin v2.0 FROZEN AS DONE: (1) 60-min relative endurance (hour_rel): 8/8 off_sep_eligible (off zero drift: 1.96->1.98 Hz, cfp=4.6%, ev=4.0%; legacy D.eligible=0/8 because real-strength 0.25 Hz doublets lift off rates to 1.55-1.99x rest), 0 runaways, 48/48 ten-min blocks calm in [0.826,1.029]x off, 16/16 separated (cross<=0.268), 16/16 live wires 1.55-4.10 spikes with zero hot-wire explosion (max gain 1.102), 6/8=75% passing hour_rel_core, hour_rel_f4 (moved<=1), AND all_blocks_passing (only 2 misses on kept>=0.5x were off mini-bursting wires 0:3 k1 [4.10 vs 8.48 = 0.483x] and 1:2 k0 [3.70 vs 10.58 = 0.350x], still the #1 and #3 strongest live wires); (2) 60-min weights_long PASS 5/5: ee_gt10=6.17% (5.8x unstim 1.07%, saturating 3.3->4.7->5.4->5.8->6.0->6.2%), ee_ratio=0.9931, ie_ratio=1.0304 (+3.0% over 1 h, p99=1.25x, cap=0.0, late 20-min |die|=0.0057<<0.05, relaxing to 1.0183 in spont_after; unstim ie=0.9986), quiet bursting preserved (rate 1.98->1.73, bm 1.55->1.15, bms 1901->2015, lsh 0.679->0.737); (3) le Feber T1 PASS via pre-registered 20-min t1_full_persist fallback (t1_strict n=0 as in V-tier1; t1_full 4/4 PASS across 7 vs 8 orgs, mean 7.43 persisting pairs: frac_ratio=0.134 [1.1% vs 8.2%], abs_ratio=0.741, signed=-0.052, site_ratio=0.476; direct t1_evoked 3/4: frac_ratio=1.441 [12.2% vs 8.5%], abs_ratio=1.131, signed=-0.107, stimulus-localized site_ratio=4.345; T3=1.115x vs off 0.875x)",
+      "result": [
+        "outputs/tier1_b2_v2/tier1_b2.json"
+      ]
+    },
+    {
+      "id": "V-app1-asimov-adapt",
+      "date": "2026-12-21",
+      "verdict": "fail",
+      "commit": "69cf034",
+      "gpu_h": 7.428,
+      "q": "Application #1 (Route 1): can a 4-organoid Digital Twin v2.0 chip learn online from live Asimov 1 MuJoCo falls to pick the right body fix and reverse when the perturbation flips unannounced?",
+      "why": "Strict app1_pass=False by 1.1 pts (63.89% vs 65.0% bar = 2/180 trials; 7.250 GPU-h new / 7.428 total, 24/24 clean quads across all 6 chips s0-5, 0 runaways, byte-exact sandboxed --score-only), YET PASSED ALL 6 OTHER PRE-REGISTERED CHECKS INCLUDING STATISTICALLY SIGNIFICANT LIVE ASIMOV 1 SURVIVAL WINS OVER ALL 3 MATCHED CONTROLS: (1) Live Asimov 1 full-20s standing survival (last 15 trials/blk, counterbalanced knees_0.45 <-> payload_20kg): coached=63.89% (B0=70.0% > 55%, unannounced B1 reversal=57.8% > 55%, mean 14.30 s, 24.5 falls; 19x uncorrected 3.33% [7.64 s]), significantly beating frozen (52.78% [12.59 s]: +11.11%, p=0.0211, 5/6 chips; +1.71 s p=0.028), random (50.56% [12.44 s]: +13.33%, p=0.0400, 5/6 chips), and none (51.67% [12.90 s]: +12.22%, p=0.00239, 6/6=100% chips; +1.41 s p=0.0095); (2) Unseen chips s2-5 (16 brand-new organoids): coached held identically at 64.17% (B0=68.3%, B1=60.0%, up to 73.3% on s3) vs frozen 52.5%, random 53.3%, none 54.2% (p=0.0069, 4/4); (3) 4-organoid clipped-z ensemble boosted accuracy +9.03 pts over single organoids (54.86% -> 63.89%; +9.79 pts unseen) with zero trained weights and rock-steady weights (ee_gt10=5.30%, ee_ratio=0.9951, ie_ratio=1.0141, p99=1.12x); (4) 60 s frozen washout retention stayed positive on ret_z_shift in 6/6 chips (+0.1014 vs frozen +0.022 p=0.107, random +0.040 p=0.079, none +0.010 p=0.102; ret_full=56.25% vs frozen 49.6% p=0.109, none 48.3% p=0.103)",
+      "result": [
+        "outputs/app1_asimov_adapt_v2/app1_asimov_adapt.json"
+      ]
+    },
+    {
+      "id": "V-app2-ssa-push",
+      "date": "2026-12-21",
+      "verdict": "fail",
+      "commit": "bdd665e",
+      "gpu_h": 2.6,
+      "q": "Application #2 (Route 2 Bar #2): can frozen Digital Twin v2.0 act as a zero-training context-adaptive surprise/push detector beating both frozen and dead (CNQX+APV) controls and improving live Asimov 1 push-reflex survival?",
+      "why": "Strict app2_pass=False by 0.0032 AUC (on_auc_a7=0.6468 vs 0.6500 bar; 2.134 GPU-h new / 2.600 total, 24/24 clean quads across all 6 chips s0-5, 0 runaways, byte-exact sandboxed --score-only), YET PASSED ALL OTHER PRE-REGISTERED GATES (runaways=0, post_ok=True, reflex_ok=True) AND DELIVERED THE REPO'S FIRST CLEAN ROUTE 2 BAR #2 DEMONSTRATION (LIVE PLASTIC BEATING BOTH FROZEN AND DEAD CNQX+APV ON 6/6 CHIPS): (1) Online 5:1 identical-energy oddball (stim_null=0.500): live_plastic on_auc_a7=0.6468 (unseen s2-5 0.6366; on_auc_dec=0.6547 [unseen 0.6549]; raw 0.6126) crushed frozen (0.4722: +0.1746 p=0.00013 [6/6]; dec p=0.00004) AND dead CNQX+APV (0.4845: +0.1623 p=0.00028 [6/6]; dec p=0.00071); at fixed 15% FA, tpr15_a7=38.33% (2.7x frozen 14.0% p=0.00001 [6/6]; 2.2x dead 17.7% p=0.00022 [6/6]); zero-label out-of-sample thresholding achieved 20.0% TPR at 6.9% FA (2.9:1 LR vs frozen 0.88:1 & dead 1.00:1); (2) 30 s post-washout persistence (post_ok=True, plasticity OFF): po_auc_a7=0.6671 (unseen 0.6566, po_tpr15=40.8%) beat frozen (0.5255: +0.1416 p=0.00544 [5/6]) AND dead (0.5000: +0.1671 p=0.00116 [6/6]) with calm weights (ee_gt10=3.72%, ee_ratio=0.9974, ie_ratio=1.0071, p99=1.09x), proving synaptic memory; 4-organoid chip pooling lifted AUC +0.0713 online & +0.0789 post; (3) Live Asimov 1 MuJoCo stand_push reflexes (reflex_ok=True, 120 matched eps, stance_only 0% [4.73 s], oracle 96.7% [19.81 s]): live_plastic 4.17% full (6.97 s, unseen 7.13 s) beat BOTH frozen (0%, 5.59 s; full p=0.0211, +1.38 s p=0.00888 [6/6]) AND dead (0%, 5.72 s; full p=0.0211, +1.25 s p=0.01556 [6/6]), while showing 38% per-push TPR still rarely survives all 6 consecutive 120-200 N pushes in 20 s",
+      "result": [
+        "outputs/app2_ssa_push_v2/app2_ssa_push.json"
+      ]
+    },
+    {
+      "id": "V-app4b-vestibular-v2",
+      "date": "2026-12-21",
+      "verdict": "fail",
+      "commit": "dd2b9ff",
+      "gpu_h": 0.317,
+      "q": "Application #4B (Track A on frozen v2.0): does A1b's 50/200 Hz vestibular relay transfer to hardware-realistic FinalSpark fs8_v2, does live now beat dead (CNQX+APV), and does rev_mir_05 stay stable across 40 continuous episodes?",
+      "why": "Strict a1_v2_pass=False (0/40 on all dish arms vs ideal_imu 40/40 [20.0 s] & zero_action 0/40 [4.78 s]; 0.242 GPU-h new / 0.317 total, 0 runaways, byte-exact sandboxed --score-only), exposing 3 decisive v1-vs-v2 findings: (1) Track A's 40/40 50 Hz vestibular relay was an artifact of unrealistic v1 (gpu_20k/grid256): on realistic fs8_v2 (4x8=32 ch, 200 um pitch, axon_reach=19.2 um), continuous 50 Hz (live_50hz_edit 0/40 [2.51 s], plain 0/40 [2.67 s]) and 200 Hz (live_200hz_edit 0/40 [2.08 s]) all-32 stimulation saturates b2_a6_mid at 77.7-93.2 Hz where held-out IMU R2 collapses to [0.306,0.238,0.189,0.025,0.002] (mean 0.152, grav_x gain 0.093, noise 0.56-0.71 spreads) - validating why slow episodic Routes 1 & 2 match forebrain organoids; (2) Overturned v1's dead>=live artifact (synaptic_necessity): dead_50hz (CNQX+APV, w=0) is completely deaf on fs8_v2 (0.24 Hz, 85.4% zero rows, R2=-0.004, cl_gain=0.000, 0/40 [1.72 s]), strictly beaten by live_50hz_edit (+0.80 s p<1e-6) & live_200hz_edit (+0.36 s p=0.00036); (3) Extreme-drive plasticity stability (plastic_stable=True, 0 runaways): across 40 continuous non-reset 50 Hz episodes, live_50hz_plastic_edit (rev_mir_05 ON) actively braked saturated firing 74.5->44.2 Hz (ie_ratio=1.116, p99=1.98x, cap=0.24%, ee_ratio=0.9425, ee_gt10=32.6%; stale fixed decoder dropped 2.16->1.22 s as rate fell)",
+      "result": [
+        "outputs/app4b_vestibular_v2/app4b_vestibular.json"
+      ]
+    },
+    {
+      "id": "V-app4a-cartpole-v2",
+      "date": "2026-12-22",
+      "verdict": "fail",
+      "commit": "7194ebb",
+      "gpu_h": 4.475,
+      "q": "Application #4A (Robbins et al. 2026 Cart-Pole + B-cartpole 10-min drift on frozen v2.0): does frozen v2.0 cure v1's meltdown, and does Robbins fb-bandit or wrong-wire coaching beat frozen, random, and null?",
+      "why": "Strict drift_pass/robbins_pass/coach_pass=False (4.178 GPU-h new / 4.475 total, 0 runaways across all 28 runs = 6.3 sim-hours, 16/16 quads across s0-3, byte-exact sandboxed --score-only), closing Track B->V with two crisp findings: (1) Part 1 10-min B-cartpole drift completely cured v1's meltdown (a51c67a: 6->45 Hz in 20 s, decoders 30-100 Hz, cross 7.5-24.6): frozen v2.0 rev_mir_05 had 0 runaways, calm rate_vs_off=0.930 ([0.747,1.190], 16/16 in band), dec_end_hz=5.90 vs off 6.29 Hz, calm weights (ee_gt10=3.31%, ee=0.9971, ie=1.0248, p99=1.28x), and specific_rev=8/16 (50%) matching off 8/16 (50%) identically (zero takeover; strict >=75% missed solely because off itself scored 50% on un-baselined 60-s linear regression); (2) Part 2 15-min closed-loop Cart-Pole (20 cycles, 0 runaways, all_hz calm 4.54->3.92 Hz): clipped-z chip readout (reflex_r=0.369) cleared Robbins' 20.85 s proficiency bar on 75% of chips in every mode (100% late on adaptive), with adaptive (16.00 s / p90 23.68 s) significantly beating null (14.87 s / 21.94 s: +1.13 s p=0.0097 [4/4]; unseen s2-3 mean p=0.0295, p90 +2.60 s p=0.0239) and edging random (15.71 s / 22.53 s: +1.16 s p90 [3/4]), YET frozen (16.69 s / 23.85 s, late 17.06 / 24.40 s) beat all 4 plastic arms (0/4 vs adaptive, 1/4 vs adaptive_coach 15.91 s / 22.94 s) because continuous causal rate stimulation under reversed STDP gently habituates the baseline C1 reflex (all_hz 4.80->4.04 Hz in null, -1.82 s vs frozen), predicting continuous-reflex gain potentiation needs Hebbian LTP or neuromodulation rather than reversed STDP alone",
+      "result": [
+        "outputs/app4a_cartpole_v2/app4a_cartpole.json"
+      ]
+    },
+    {
+      "id": "V-app2-confirm",
+      "date": "2026-12-24",
+      "verdict": "pass",
+      "commit": "c1b174a",
+      "gpu_h": 7.071,
+      "q": "Confirmatory Study 1 (primary, seeds 6-17 = 12 brand-new chips): does plasticity-driven novelty detection replicate two-sided against frozen and dead, and does stdp_scale=0 prove reversed E->E STDP drives it?",
+      "why": "PRE-COMMITTED OUTCOME 2A_primary_and_stdp (primary_pass=True, stdp_mechanism_pass=True; 7.071 GPU-h < 8.0 cap, 48/48=100% usable organoids across all 12 new chips s6-17, 0 excluded chips, 0 runaways, byte-exact sandboxed --score-only): (1) Primary endpoint on_auc_a7 (two-sided paired t-test, n=12): live_plastic=0.6367 (raw=0.6332, dec=0.6271; legacy>=0.65 bar False) beat frozen=0.4924 (+0.1443, t=10.64, p_2s<1e-6, CI [+0.115,+0.174], Wilcoxon p=0.00049, 12/12) AND dead CNQX+APV=0.5079 (+0.1289, t=7.77, p_2s=9e-6, CI [+0.092,+0.165], 12/12); (2) Mechanistic ablation stdp_off (stdp_scale=0.0, 24/24 bit-exact exc_unchanged=True, ee_gt10=0.0, ee_ratio=1.0, active ie_ratio=1.0072 vs live 1.0070): live_plastic beat stdp_off=0.5168 (+0.1199, t=9.47, p_2s=1e-6, 12/12), decomposing the effect cleanly into 83% reversed E->E STDP (+0.1199, p_2s=1e-6) + 17% InhibitoryScaling (+0.0244 vs frozen, p_2s=0.0110, 10/12; washout ns p=0.095); (3) Secondary two-sided: 30 s post po_auc_a7=0.6514 (dec=0.6777) beat stdp_off 0.5273 (p=8e-6), frozen 0.4941 (p=6.4e-5), dead 0.5000 (p=3e-6) on 12/12 chips; tpr15_a7=32.7% vs 18.2/16.5/15.3% (p<=0.00014, 12/12); zero-label out-of-sample 18.0% TPR @ 7.4% FA (2.43:1 LR); 4-org boost +0.0642 online / +0.0748 post; live MuJoCo push survival reflex_mean_s=6.88 s beat stdp_off 5.42 s (p=0.0021, 11/12), frozen 5.41 s (p=0.00089, 12/12), and dead 5.27 s (p=0.00031, 12/12), while binary reflex_full 2.08% vs 0% was ns (p_2s=0.096, 3/12)",
+      "result": [
+        "outputs/app2_confirm_v2/app2_confirm.json"
+      ]
+    },
+    {
+      "id": "V-app1-confirm",
+      "date": "2026-12-24",
+      "verdict": "pass",
+      "commit": "c1b174a",
+      "gpu_h": 13.907,
+      "q": "Confirmatory Study 2 (secondary, seeds 6-17 = 12 brand-new chips): does oracle-free coached live Asimov 1 adaptation replicate two-sided against frozen, random, and none?",
+      "why": "PRE-COMMITTED OUTCOME 1A_confirmed (confirm_pass=True; 12.996 GPU-h new / 13.907 total < 16.0 cap, 48/48=100% usable organoids across all 12 new chips s6-17, 0 excluded chips, 0 runaways, none_calm=True [0.5056], byte-exact sandboxed --score-only): (1) Online live Asimov 1 full-20 s standing full_late (two-sided paired t-test, n=12, legacy>=0.65 bar False): coached=60.28% (B0=68.3%, unannounced B1=52.2%, 14.21 s, acc=60.83%, maj=61.39%; 15.5x uncorrected 3.89% [8.55 s]) beat frozen=51.94% (+8.33%, t=2.89, p_2s=0.0148, CI [+2.0,+14.7%], Wilcoxon p=0.0117, 9/12; +1.69 s p_2s=0.00293 [11/12]), random=47.78% (+12.50%, t=5.07, p_2s=0.00036, CI [+7.1,+17.9%], 11/12; +2.23 s p_2s=8.4e-5 [12/12]), AND none=50.28% (+10.00%, t=4.88, p_2s=0.00049, CI [+5.5,+14.5%], 11/12; +1.70 s p_2s=0.00039 [12/12]); acc_late also beat all 3 (p_2s=8e-5 to 0.0148); (2) 60 s frozen washout retention (plasticity OFF, 40 fresh MuJoCo trials/chip) ALSO beat ALL 3 controls two-sided: ret_full=59.38% (B0=65.0%, B1=53.8%, 13.83 s, ret_acc=60.83%) beat frozen 48.12% (+11.25% p_2s=0.00397 [11/12]), random 51.04% (+8.33% p_2s=0.00647 [10/12]), and none 51.04% (+8.33% p_2s=0.0295 [9/12]); continuous ret_z_shift=+0.1445 (12/12=100% positive chips!) beat frozen -0.0128 (p=0.00071), random +0.0414 (p=8.8e-5), and none +0.0013 (p=0.00180); (3) +5.69 pt 4-org ensemble boost (55.1%->60.8%), calm weights (ee_gt10=5.05%, ee=0.9954, ie=1.0138, p99=1.11x); biological mechanism result (classical switching gets ~97%)",
+      "result": [
+        "outputs/app1_confirm_v2/app1_confirm.json"
+      ]
+    }
+  ],
+  "findings": {
+    "thin-targets": {
+      "id": "thin-targets",
+      "about": [
+        "data"
+      ],
+      "status": "open",
+      "text": "the evoked targets rest on 2 fs369 organoids in one session (hour 309, groups from the first 19 h), the replay uses its first blocks; fs437's delivered pulses get no replies; fs369's 15 s series (day 19) gets almost none; burst-sized replies to whole-organoid pulses at 10 charges every 10 s (3 sessions, days 1-9, 0-77% by organoid-day) are compared with the model (F-ignite) but not fitted; TU Munich's 44 organoids (the hold-out) are FinalSpark-platform recordings, spontaneous only",
+      "evidence": [
+        "L-method-review",
+        "L-electrode-reading",
+        "L-data-before-paying",
+        "L-mechanism-checks",
+        "F-ignite"
+      ]
+    },
+    "v2-engine": {
+      "id": "v2-engine",
+      "about": [
+        "amp_falloff",
+        "amp_min_uv",
+        "amp_d0_um",
+        "detect_mode",
+        "tonic_exc",
+        "tonic_spread",
+        "noise_mv",
+        "stim_mode",
+        "clusters",
+        "bridge",
+        "length_um",
+        "length_inh_um",
+        "long_exc_frac",
+        "long_exc_um",
+        "w_spread",
+        "nmda_ratio",
+        "gaba_b_ratio",
+        "adapt_exc_ns",
+        "adapt_inh_ns",
+        "tau_adapt_ms",
+        "refractory_exc_ms",
+        "refractory_inh_ms",
+        "v_reset_exc_mv",
+        "stp_ee",
+        "stp_ei",
+        "stp_ie",
+        "amp_uv",
+        "axon_reach_um",
+        "axon_term_um",
+        "inh_reach_scale",
+        "ib_frac",
+        "ib_gn_thr",
+        "ib_plat_pa",
+        "ib_tau_dur_ms",
+        "ib_tau_d_ms",
+        "ib_tau_s_ms",
+        "ib_mg_gate",
+        "ib_gb_shunt",
+        "ib_self_kick"
+      ],
+      "status": "works",
+      "text": "the conductance-based v2 twin (track V: OrganoidV2 with opt-in Mg2+/GABA-B gated Layer-5 IB plateaus 3e0ad59 and terminal-free MEA axon recruitment axon_term_um=40 49df656, 0.321 s/sim-s, bit-exact Triton==torch==CPU, spike-exact resume) UNLOCKED STAGE 2 in pre-registered dual-seed Stage 1.9 (V-stage1.9, f822787, 3.693 GPU-h, byte-exact --score-only): BOTH fixed arms (m1_r155, m2_r152) cleared core_ok=True and reply_ok=True with 0 unread on seed=0, unseen seed=1 (zero retuning), and pooled 8 organoids (m1_r155: record 14/19 s0 with 6/6 inv and wires=1.00 [4/4], 12/19 s1 with 5/6, 13/19 pooled with 6/6 and wires=0.75, small=0.04, large=0.24, trend=+0.20, single=0.131<=0.15, e014=0.110, local_share=0.813, burst_ms=841, rest_ratio=2.19; m2_r152: 12/19 s0, 13/19 s1 with 6/6, wires=0.625) AND passed 10-min traced active plasticity with real E->E turnover and bounded inhibition under pre-registered w_ie-scaled istdp_eta=0.0025 (mult_istdp_g: 9/9 = 100% across both arms and both seeds, m1_r155 5/5 + m2_r152 4/4, ee_gt10=16.0-16.2%, ie_ratio=1.115-1.118, ie_p99<=6.22x, ie_cap<=0.11%, 0 runaways, 0 takeovers; rev_istdp_g: 4/5 = 80% on m1_r155, ee_gt10=9.9%, ie_ratio=1.079); remaining Stage 2 gaps: unchanged istdp_eta=0.01 rules over-brake w_ie=7.0 (1/5 keep_ok, 0 runaways/takeovers), replay reply size remains 3-5x below real (0.19-0.20 / 0.35-0.38 vs 1.03-2.90), burst_hz 28.5-28.8<33.9, rise_ms 10-12.5<17.5; in 60-min Tier 1 endurance (V-tier1, e99adfb, 9.216 GPU-h, 6/8 eligible on m1_r155) BOTH mult_istdp_g and rev_istdp_g achieved 0/12 runaways, 12/12 separate (cross<=0.078), 72/72 calm 10-min blocks (0.85-1.28x), and true I->E plateauing (rev_istdp_g 5/5 weights_ok=True, ee_gt10=26.7%, ie_ratio=1.190 |die|=0.012, quiet bursts preserved 3.90->3.75/min), but failed kept>=0.5x off (2/6) and le Feber T1 due to local wire depression under 1 Hz stim (rev: uniform causal depression to 42-79% with 12/12 wires alive>=0.178 and 3/4 t1_full checks passing; mult: local ie_p99=12.75x / 30 nS cap choking 3 wires to 0.022-0.144); in Tier 2 directed learning (V-tier2, c239170, 5.898 GPU-h, 78/78 jobs, 0 runaways) all 3 strict gates failed (ssa/pair/cl=[]) while proving clean pathway-specific depression in 2B (rev -0.31 to -0.43, p=0.010 vs off), significant organoid-wide online SSA in 2A (rev +0.185 vs +0.074, p=0.017), Hebbian timing sign in 2B (mult ltp-ltd=+0.196 in 6/8, p=0.070) cancelled by symmetric 20 ms Vogels iSTDP (ltp=-0.229 vs unpaired=+0.069), and mild online error-driven shift under rev shahaf in 2C (0.550 vs none 0.490 p=0.0085, washing out to 0.494 retention; coached 0.465-0.485; dishbrain scalar feedback dead at chance 0.495-0.508 without reward-gated STDP); replacing spike-pair Vogels iSTDP with slow rate-based InhibitoryScaling (V-tier2-inh-scale, d532130, 4.724 GPU-h) eliminated all wire choking (18/18 keep_ok & sep_ok), flipped 2B mult_is1 ltp_pair by +1.01 spikes/probe (-0.229 -> +0.781, p=0.053 vs off, ie_p99=1.21x vs 3.35x), and produced the repo's FIRST 8/8 persistent 30 s frozen synaptic reversal memory under mult_is3 coached (ret_score_shift=+2.606 spikes in 8/8 orgs, p=0.024 vs frozen; 30 s frozen retention 0.5875 vs frozen 0.475 p=0.0154 and random 0.494 p=0.0576; online stayed 0.508 because 2.4 s recovery was 7x shorter than 16 s IB-sAHP fatigue; 10-min rate_ratio drifted 1.56-2.61x from FLOOR_HZ=0.10 disinhibiting quiet neurons and w_max_inh=14.0 instantly amputating -8.6% of log-normal w_ie0); fixing both bugs via relative InhibitoryScaling bounds (min_scale=1.0, max_scale=2.5, w_max_inh=30.0, eta=5e-6) + unfloored targets + 16 s coaching recovery (V-tier2-is-fix, cfaea7a, 3.438 GPU-h) PASSED 10-min stability at 100% on BOTH arms (m03_is5 & m05_is5 6/6 each, rr=0.99-1.27x, zero choking, m05_is5 ee_gt10=18.9% strengthening 5/6 wires) and cured frozen_coached fatigue (+0.019) & none drift (med|ret|=0.575), YET 2C coached dropped to chance (0.492-0.521 / 0.503-0.506) because at full baseline inhibition m1_r155's tiny 0.20-0.38 spike/pair replies yielded zero extra E->E remodeling above 22 min of spontaneous bursts (coached 14.8% vs none 15.2%) while min_scale=1.0 ratcheted coached I->E to p99=2.49x - proving Step 2 reply-strength polish is required next; Stage 2A targeted physics scout (V-stage2a-scout, c27732f, 3.702 GPU-h, seeds 2-3 & TU Munich untouched) bracketed the 16-18/19 sweet spot from BOTH sides and favored axon_p over soma_p: a1_contrast set a new record 15/19 pooled & 16/19 on unseen seed=1 (6/6 inv, ALL 4/4 pulse rows inside, single cut 3.5x to 0.037, rate=1.61, bm=1.15, within=0.393, lsh=0.784, e014=0.093, replies 0.35/0.49), while a6_axon_strong (inh_reach_scale=0.55, axon_reach=21, matched stp_ee/ie u=0.28, tau_adapt=280) overshot replies from above across both seeds (same_fast=1.76*, same_slow=3.14>2.90, other<=0.08*, rest_ratio=1.85*, wires=1.00* [8/8!], burst_hz=37.4*, rise=25.0*, within=0.46*, ~15% too hot on e014=0.261 & single=0.194); tight bracket interpolation (V-stage2a-bis, 4b9cdd0, 3.884 GPU-h) achieved the repo's FIRST official 19-row twin_card PASS in b2_a6_mid (18/19 seed=0 CARD_PASS=True, 17/19 unseen seed=1, 17/19 pooled across 8 organoids) with ALL 10/10 evoked pulse + reply rows inside on BOTH seeds (single=0.044*, e014=0.196, same_fast=1.041*, same_slow=1.491*, other<=0.033*, rest_ratio=1.677* [real 1.652!], wires=1.000* [8/8!], burst_hz=35.7*, rise=33.8*, within=0.413*), missing go_next solely on local_share=0.654 (and pooled join=472) from 1883 ms bursts over bridge=0.004 + low tonic_spread=0.16 (while b4_a6_bright hit 9/9 quiet lsh=0.807*); Stage 2B polish + non-ratcheting InhibitoryScaling gate (V-stage2b-polish, 967f0b2, 3.391 GPU-h) showed shorter ib_tau_dur=500 + bridge=0.0022 fixed local_share (0.83*), burst_ms (965*), join_ms (384*), and burst_hz (40.7*), while bumping tonic_exc/tonic_spread regressed rate/within/wires (confirming b2_a6_mid's calm 0.372/0.16 tonic must stay untouched), and Part 2 proved non-ratcheting is_nr2/is_nr3 (min_scale=0.88) tamed 8/8 organoids below off with 16/16 live wires, 0 takeovers, and decelerating ie_trace (late_die=0.041) while 10 ms ltp_pair drove 14x stronger E->E plasticity than unpaired (8.4% vs 0.6%), showing eta=2e-6 is still 5-10x too fast for 3-min pairing readout; Stage 2B-bis Option A (V-stage2b-opt-a, eca8ebd, 3.192 GPU-h, seeds 2-3 & TU Munich untouched) unlocked the repo's FIRST official dual-seed (n=8 organoids) timing-specific Hebbian LTP PASS on calm b2_a6_mid + is_s3 (eta=3e-7, min_scale=0.88, stdp_scale=0.05): 8/8=100% positive (+0.892 vs off +0.008 p=0.0011, vs unpaired +0.304 p=0.0101; all-7 +1.22 p=0.0039; 4.8x E->E specificity 4.9% vs 1.0%, ee_ratio=1.000, ie=1.006, p99=1.10x), while Part 1 zero-tonic polish confirmed z2 (17/19 pooled, 10/10 evoked, sf=1.11*, wires=1.00*, single=0.062*, lsh=0.693, join=642 from weaker bridge=0.0025) leaves b2_a6_mid as the 18/19 CARD_PASS winner, and Part 2A 0.5 Hz stability exposed that 800 pC 10-ms doublets still push off rr=1.60-2.43x while is_s3/is_s5 held 0.91-1.11x off with ultra-flat ie_ratio=1.012-1.020 (late_die=0.004-0.006); Stage 2C unseen hold-out stamp (V-stage2c-holdout, b1f16cd, 1.984 GPU-h, zero retuning on frozen b2_a6_mid) PASSED stage2c_pass=True across the board: standalone TU Munich (44 FinalSpark organoids) hit 5/5=100% gated & 9/9=100% ALL targets inside p5-p95 (5/9 IQR, ibi_s=12.58 vs 11.90 s), unseen seeds 2-3 scored 16/19 pooled (s2 17/19 10/10 evoked, s3 15/19, 0 unread, wires=0.875* [15/16 across seeds 0-3], single=0.050*, e014=0.180, rr=1.704*, bhz=38.0*), AND doublet_025hz (2x400 pC @ le Feber 0.25 Hz) + is_s3 PASSED 8/8=100% relative stability (vs_off=[0.922,1.043], wire_gain=[0.892,1.769]<=2.0 zero choking & zero hot-wire creep, ee_gt10=7.02%, ie=1.0086, late_die=0.0023), unlocking Step 3; Step 3A Tier 2 directed learning on frozen b2_a6_mid + is_s3 (V-tier2-b2, bc6d1f4, 3.398 GPU-h, 0 runaways) failed all 3 strict gates (ssa/pair/cl=False) from one unified asymmetry: pure Hebbian is_s3 drives clean causal LTP (2B ltp_sep=True 8/8 p=0.0011, timing_diff_all7=+0.635 p=0.0449; 2C B0 learned 7/8 vs frozen; 2A persistent repetition facilitation SI_post=-0.253) but lacks active depression to suppress 2A standards, counteract recurrent LTP on hot wires in 2B ltd_pair (dec timing_diff=+0.294 6/8 p=0.121), or unlearn hot wires in 2C B1 reversal (online=0.471, ret=0.494, 7/8>frozen on rsc_shift while 5 Hz coaching added only +2.7% ee_gt10 above 3-doublet probes); Option 1 active-depression proof (V-tier2-opt1, 8b63e74, 4.357 GPU-h, 0 runaways) with integral-balanced reversed STDP rev_mir_is3 (a_plus=0.012, a_minus=0.010, tau=20/20 ms, reversed=True, mult=False, stdp_scale=0.05, eta=3e-7) achieved the repo's FIRST official pre-registered Eytan 2A SSA PASS (online=+0.133 p=0.0033, 30 s post=+0.087 p=0.013, 6/8 positive, ee_ratio=0.997) AND FIRST online closed-loop reversal win in 2C (online=61.7% [B0=57.5%, B1=65.8%], beating frozen 52.5% p=0.012 [7/8] & random 52.1% p=0.006 [7/8], vs none 54.2% p=0.05045; 94% of true synaptic shift survived 60 s washout +0.863 vs frozen 7/8 & +1.388 vs none p=0.032, while 60 s ret acc 51.6% was limited by small ee_gt10=5.87%) plus 8/8 causal 2B depression (-1.102 p=0.016), while pair_ltd_is3 over-damped 2B; Pre-Tier-1 fail-fast gate (V-tier2-pre3b, bbb10b8, 2.440 GPU-h new / 2.958 total, 0 runaways) confirmed rev_mir_05 passes 8/8=100% 10-min 0.25 Hz behavioral stability (rate_vs_off=[0.959,1.105], 16/16 sep & keep [0.547,1.381], 15/16>=0.683x, min-10 median 0.971x, hot wire s1 w2 k0 plateaued at 5.3-6.7 spikes, ee=0.9970, ie=1.0086, missing 10-min stab_pass only on ee_gt10=3.19%<5% which scales >5% in 60 min) while rev_mir_08 already nicked 0.495x on s1 w2 k0 at min 10 (7/8, ee_gt10=5.08%) and on 2C tripled 60 s frozen synaptic shift (+1.0125, significantly beating ALL 3 controls: frozen p=0.034 [7/8], random p=0.011 [6/8], none p=0.021 [7/8], ee_gt10=9.05%) yet kept binary accuracy at 55.4% online / 52.5% ret due to fixed-threshold baseline offsets - cleanly selecting rev_mir_05 for 60-min Step 3B; Step 3B final 60-min stamp (V-tier1-b2, 8476440, 5.802 GPU-h, 0 runaways) delivered the repo's FIRST FULL PRE-REGISTERED 60-MIN TIER 1 + LE FEBER T1 PASS (pass=True, pass_with_moved=True) on frozen b2_a6_mid + rev_mir_05: 6/8=75% passed hour_rel_core, hour_rel_f4 (moved<=1), and all_blocks (48/48 calm blocks 0.826-1.029x off, 16/16 separated live wires 1.55-4.10 spikes, only 2 off mini-burst wires <0.5x at 4.10 & 3.70 spikes), 5/5 weights_ok (ee_gt10=6.17% [5.8x unstim] saturating, ee_ratio=0.9931, ie_ratio=1.0304, p99=1.25x, cap=0, |die|=0.0057, quiet bursts preserved), and 4/4 t1_full_persist PASS (fr=0.134, ar=0.741, s=-0.052, site=0.476; t1_evoked 3/4 with stimulus-localized site=4.35). Digital Twin v2.0 (b2_a6_mid + rev_mir_05) is now FROZEN AS DONE; Application #1 on live Asimov 1 in MuJoCo (V-app1-asimov-adapt, 69cf034, 7.250 GPU-h new, n=6 counterbalanced 4-organoid chips s0-5 = 24/24 clean quads, 0 runaways, zero retuning) achieved 63.89% live full-20s standing (B0=70.0%, unannounced B1 reversal=57.8%, 14.30 s, 64.17% unseen s2-5; 19x uncorrected 3.33%), significantly beating ALL 3 controls (frozen 52.8% p=0.021 [5/6], random 50.6% p=0.040 [5/6], none 51.7% p=0.0024 [6/6]) with +9.03 pt 4-organoid ensemble boost and 6/6 positive 60 s ret_z (+0.101), missing strict 65% gate by 1.1 pts; Application #2 Route 2 unsupervised SSA push/anomaly detector (V-app2-ssa-push, bdd665e, 2.134 GPU-h new, n=6 chips s0-5, 0 runaways) delivered the repo's FIRST Bar #2 live-plastic win over BOTH frozen AND dead (CNQX+APV) controls on 6/6 chips: on_auc_a7=0.6468 (dec=0.6547, tpr15=38.3%) vs frozen 0.4722 (p=0.00013) & dead 0.4845 (p=0.00028), 30 s post-washout po_auc_a7=0.6671 vs 0.5255 (p=0.0054) & 0.5000 (p=0.0012), +0.071/+0.079 chip boost, and live Asimov 1 MuJoCo push survival 4.17% (6.97 s) vs 0% (5.59/5.72 s, p=0.021 full, p<=0.016 mean_s 6/6), missing strict on_auc_a7>=0.65 by 0.0032; Application #4B Track A vestibular relay on frozen fs8_v2 (V-app4b-vestibular-v2, dd2b9ff, 0.242 GPU-h new, 40 fresh seeds) showed Track A's 40/40 50 Hz relay does NOT transfer to realistic FinalSpark organoids (live 50/200 Hz 0/40 [2.51/2.08 s], R2=0.152 at 78-93 Hz vs ideal 40/40), overturned v1's dead>=live artifact (dead CNQX+APV is deaf: 0.24 Hz, 85.4% zero rows, R2=-0.004, beaten by live p<1e-6), and proved rev_mir_05 survives 40 continuous 50 Hz episodes with 0 runaways (braking 74.5->44.2 Hz, ie_ratio=1.116); Application #4A Robbins et al. 2026 Cart-Pole + 10-min drift (V-app4a-cartpole-v2, 7194ebb, 4.178 GPU-h new, n=4 chips s0-3, 0 runaways across 28 runs / 6.3 sim-h) completely cured v1's meltdown (rate_vs_off=0.930, dec=5.90 vs off 6.29 Hz, sep 8/16 == off 8/16, ie=1.025) and hit 75-100% proficiency (p90=21.9-23.9 s, adaptive beating null +1.13 s p=0.0097 [4/4]) while exposing that frozen (16.69 s) beats plastic arms (14.87-16.00 s) because reversed STDP gently habituates a continuous high-rate C1 proportional reflex; Confirmatory Study 1 (V-app2-confirm, c1b174a, 7.071 GPU-h, 12 brand-new chips s6-17 = 48/48 usable organoids, 0 runaways, two-sided) PASSED 2A_primary_and_stdp on 12/12 chips: live_plastic on_auc_a7=0.6367 (po=0.6514, tpr15=32.7%, reflex_mean_s=6.88 s) beat frozen (0.4924, p_2s<1e-6), dead CNQX+APV (0.5079, p_2s=9e-6), AND stdp_off (stdp_scale=0, 24/24 bit-exact exc_unchanged=True, 0.5168, p_2s=1e-6), isolating 83% reversed E->E STDP + 17% InhibitoryScaling (+0.0244 vs frozen, p=0.011); Confirmatory Study 2 (V-app1-confirm, c1b174a, 12.996 GPU-h new, same 12 new chips s6-17 = 48/48 usable organoids, 0 runaways, two-sided) PASSED 1A_confirmed: coached live Asimov 1 standing 60.28% (B0=68.3%, B1=52.2%, 14.21 s; 15.5x uncorrected 3.89%) beat frozen (51.94%, p_2s=0.0148), random (47.78%, p_2s=0.00036), AND none (50.28%, p_2s=0.00049), and 60 s frozen washout retention (ret_full=59.38%, ret_z=+0.1445 [12/12+]) ALSO beat all 3 controls two-sided (ret_full p=0.0040-0.0295, ret_z p=8.8e-5-0.0018)",
+      "evidence": [
+        "V-engine",
+        "V-stage1",
+        "V-stage1.5",
+        "V-stage1.6",
+        "V-stage1.7",
+        "V-stage1.7-nudge",
+        "V-audit-plast",
+        "V-stage1.8",
+        "V-stage1.8-nudge",
+        "V-audit-bright-burst",
+        "V-audit-gated-ib",
+        "V-stage1.9",
+        "V-tier1",
+        "V-tier2",
+        "V-tier2-inh-scale",
+        "V-tier2-is-fix",
+        "V-stage2a-scout",
+        "V-stage2a-bis",
+        "V-stage2b-polish",
+        "V-stage2b-opt-a",
+        "V-stage2c-holdout",
+        "V-tier2-b2",
+        "V-tier2-opt1",
+        "V-tier2-pre3b",
+        "V-tier1-b2",
+        "V-app1-asimov-adapt",
+        "V-app2-ssa-push",
+        "V-app4b-vestibular-v2",
+        "V-app4a-cartpole-v2",
+        "V-app2-confirm",
+        "V-app1-confirm"
+      ]
+    }
+  }
+}

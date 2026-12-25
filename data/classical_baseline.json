@@ -1,0 +1,18 @@
+{
+  "source": "Empirical trial outcomes across all 48 sessions (12 chips x 4 arms) of V-app1-confirm (push seeds 20000+)",
+  "knees_0.45": {
+    "p_stand_right": 0.9658,
+    "n_right": 760,
+    "p_stand_wrong": 0.0456,
+    "n_wrong": 680
+  },
+  "payload_20kg": {
+    "p_stand_right": 0.9709,
+    "n_right": 722,
+    "p_stand_wrong": 0.0,
+    "n_wrong": 718
+  },
+  "oracle_ceiling_late": 0.9684,
+  "toggle_on_1_fall_late": 0.9387,
+  "toggle_on_2_falls_late": 0.9664
+}
