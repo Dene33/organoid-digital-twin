@@ -95,7 +95,7 @@ def draw_rasters(ax_top, ax_mid, ax_bot) -> None:
         (ax_mid, ras["v2_t"], ras["v2_ch"], PAL["twin"],
          "Organoid twin", "1.6 bursts/min, 1.9 s"),
         (ax_bot, ras["v1_20k_t"], ras["v1_20k_ch"], PAL["v1"],
-         "Legacy model", "39.3 bursts/min, 0.04 s"),
+         "Legacy 20k sheet", "39.3 bursts/min, 0.04 s"),
     ]
     for idx, (ax, tt, ch, col, title, stat) in enumerate(specs):
         ax.set_facecolor(PAL["white"])
@@ -183,7 +183,7 @@ def draw_scorecard(ax) -> None:
     v1_mask = ~np.isnan(v1_y)
     ax.scatter(xs[v1_mask] - 0.20, np.array(v1_y)[v1_mask], s=20, marker="s",
                color=PAL["v1"], edgecolor=PAL["white"], linewidths=0.35, zorder=4,
-               label="Legacy model (6/13; 6 unread)")
+               label="Legacy v1 card baseline (6/13; 6 uneval.)")
     for i in xs[~v1_mask]:
         ax.text(i - 0.16, 0.50, "?", ha="center", va="center", fontsize=7.0, fontweight="bold", color=PAL["v1"], zorder=4)
 
@@ -208,13 +208,13 @@ def draw_scorecard(ax) -> None:
     ax.set_xlim(-0.7, len(order) - 0.25)
     ax.set_ylim(-0.62, 1.56)
     ax.set_yticks([0.0, 0.5, 1.0])
-    ax.set_yticklabels(["5th pct", "Mid", "95th pct"], fontsize=7.0)
-    ax.set_ylabel("Position in real organoid band", fontsize=7.8)
+    ax.set_yticklabels(["Band low", "Mid", "Band high"], fontsize=7.0)
+    ax.set_ylabel("Position in calibration band", fontsize=7.8)
     ax.set_xticks(xs)
     ax.set_xticklabels([lbl for _, lbl in order], rotation=36, ha="right", fontsize=6.7)
     clean_axes(ax, grid_axis="")
 
-    h_band = patches.Patch(facecolor=PAL["real_bg"], edgecolor="none", label="Real 5th–95th band")
+    h_band = patches.Patch(facecolor=PAL["real_bg"], edgecolor="none", label="Calibration target band")
     h_med = plt.Line2D([0], [0], color=PAL["real"], lw=1.7, label="Real median")
     handles, _ = ax.get_legend_handles_labels()
     ax.legend(handles=[h_band, h_med] + handles, loc="upper center", bbox_to_anchor=(0.5, 1.15),

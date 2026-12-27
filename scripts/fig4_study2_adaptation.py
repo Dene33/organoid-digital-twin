@@ -31,8 +31,8 @@ def main() -> None:
 
     ax_a.axvline(4.02, color="#D8DEE6", lw=0.8, zorder=1)
     ax_a.axhline(cb["toggle_on_1_fall_late"] * 100.0, color=PAL["muted"], lw=0.8, ls="--", zorder=1)
-    ax_a.text(7.55, cb["toggle_on_1_fall_late"] * 100.0 + 1.5, "Classical 1-fall toggle (93.9%)",
-              ha="right", va="bottom", fontsize=6.0, color=PAL["muted"], style="italic")
+    ax_a.text(7.55, cb["toggle_on_1_fall_late"] * 100.0 + 1.5, "Classical 1-fall toggle (93.9% exp. / 93.1% replay)",
+              ha="right", va="bottom", fontsize=5.7, color=PAL["muted"], style="italic")
 
     rng = np.random.default_rng(11)
     # Online bars (4 modes + uncorrected teacher)
@@ -65,7 +65,7 @@ def main() -> None:
     sig_bracket(ax_a, x_rt[0], x_rt[3], 85.0, 2.2, "*", fontsize=6.8)
 
     ax_a.text(1.70, 107.5, "Online late-block", ha="center", va="top", fontsize=7.0, fontweight="bold", color=PAL["ink"])
-    ax_a.text(5.92, 107.5, "After 60 s washout", ha="center", va="top", fontsize=7.0, fontweight="bold", color=PAL["ink"])
+    ax_a.text(5.92, 107.5, "After 60 s rest", ha="center", va="top", fontsize=7.0, fontweight="bold", color=PAL["ink"])
 
     ax_a.set_xticks(np.concatenate([x_on, x_rt]))
     ax_a.set_xticklabels(m_lbls + ["Uncorr."] + m_lbls, fontsize=6.2, rotation=26, ha="right")
@@ -91,14 +91,14 @@ def main() -> None:
                       markeredgecolor=PAL["white"], markeredgewidth=0.65, zorder=5)
 
     sig_bracket(ax_b, 0, 1, 0.325, 0.015, "***", fontsize=6.8)
-    sig_bracket(ax_b, 0, 3, 0.370, 0.015, "** (12/12+)", fontsize=6.3)
+    sig_bracket(ax_b, 0, 3, 0.370, 0.015, "** (12/12 pooled)", fontsize=6.0)
 
     ax_b.set_xticks(xb)
     ax_b.set_xticklabels(m_lbls, fontsize=6.7, rotation=16, ha="right")
     ax_b.set_ylim(-0.29, 0.44)
     ax_b.set_yticks([-0.2, 0.0, 0.2, 0.4])
-    ax_b.set_ylabel("Post-washout neural shift (z)")
-    ax_b.set_title("Persistent synaptic trace (60 s)", loc="left")
+    ax_b.set_ylabel("Pooled post-rest shift (z)")
+    ax_b.set_title("Post-rest neural preference (60 s)", loc="left")
     clean_axes(ax_b)
     panel_label(ax_b, "B", x=-0.20, y=1.06)
 
@@ -122,7 +122,7 @@ def main() -> None:
     ax_c.scatter(ts[~fells], zs[~fells], s=14, color=PAL["twin"], edgecolor=PAL["white"], lw=0.3, zorder=4, label="Stood 20 s")
     ax_c.scatter(ts[fells], zs[fells], s=18, color=PAL["v1"], marker="x", lw=1.05, zorder=5, label="Fell (coached)")
 
-    ax_c.text(15.5, 1.56, "Block 1: 20 kg load\n(80% late standing)", ha="center", va="top",
+    ax_c.text(15.5, 1.56, "Block 1: +20 kg pelvis\n(80% late standing)", ha="center", va="top",
               fontsize=6.3, fontweight="bold", color=PAL["ink"])
     ax_c.text(31.6, 1.56, "Unannounced flip", ha="left", va="top",
               fontsize=6.2, fontweight="bold", color=PAL["stdp_off"])

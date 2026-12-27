@@ -15,6 +15,6 @@ All JSON and NPZ files in this directory are **aggregate summary-only snapshots*
 - **60-min Tier 1 & Tier 2 plasticity:** `tier1_b2.json`, `tier1_traces_60m.json`, `tier2_opt1.json`, `tier2_pre3b.json`, `stage2b2.json`
 - **Primary Confirmatory Study 1 (`V-app2-confirm`, `n = 12` chips `s6–17`):** `app2_confirm.json` (pilot: `app2_ssa_push.json`)
 - **Secondary Confirmatory Study 2 (`V-app1-confirm`, `n = 12` chips `s6–17`):** `app1_confirm.json` (pilot: `app1_asimov_adapt.json`, `seed11_traj.json`, `classical_baseline.json`)
-- **Cautionary benchmarks:** `app4a_cartpole.json`, `app4b_vestibular.json`
+- **Cautionary benchmarks:** `app4a_cartpole.json`, `app4a_drift_10m.json` (10-min reconstructed mean/SE firing rates across 16 wells), `app4b_vestibular.json`
 - **Full Track V transparency ledger (all 32 `V-*` entries):** `track_v_ledger.json`
 - **MuJoCo Asimov 1 stills (`stills/`):** `push_live.png`, `push_ctrl.png`, `adapt_fall.png`, `adapt_stand.png` (rendered from saved `qpos` trajectories for Figures 3D and 4D)

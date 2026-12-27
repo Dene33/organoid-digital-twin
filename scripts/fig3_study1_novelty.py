@@ -46,20 +46,20 @@ def main() -> None:
     sig_bracket(ax_a, x_po[0], x_po[1], 0.752, 0.015, "***", fontsize=6.8)
     sig_bracket(ax_a, x_po[0], x_po[3], 0.792, 0.015, "*** (12/12)", fontsize=6.2)
 
-    ax_a.text(1.35, 0.885, "Online 5:1 oddball", ha="center", va="top", fontsize=7.0, fontweight="bold", color=PAL["ink"])
-    ax_a.text(5.45, 0.885, "After 30 s washout", ha="center", va="top", fontsize=7.0, fontweight="bold", color=PAL["ink"])
+    ax_a.text(1.35, 0.925, "Late 5:1 oddball\n(events 151–300)", ha="center", va="top", fontsize=6.4, fontweight="bold", color=PAL["ink"])
+    ax_a.text(5.45, 0.925, "After 30 s rest\n(probes frozen)", ha="center", va="top", fontsize=6.4, fontweight="bold", color=PAL["ink"])
 
     ax_a.set_xticks(np.concatenate([x_on, x_po]))
     ax_a.set_xticklabels(arm_labels * 2, fontsize=6.5, rotation=20, ha="right")
     ax_a.set_xlim(-0.55, 7.35)
-    ax_a.set_ylim(0.38, 0.90)
+    ax_a.set_ylim(0.38, 0.94)
     ax_a.set_yticks([0.4, 0.5, 0.6, 0.7, 0.8])
     ax_a.set_ylabel("Novelty ROC-AUC")
     ax_a.set_title("Unsupervised oddball detection (n = 12)", loc="left")
     clean_axes(ax_a)
     panel_label(ax_a, "A", x=-0.14, y=1.06)
 
-    # Panel B: Clean 83% STDP + 17% InhibitoryScaling waterfall
+    # Panel B: Conditional ablation contrasts (no additive independence claimed)
     ax_b = fig.add_subplot(gs[0, 1])
     d_inh = d["stdp_off_vs_frozen"]["on_auc_a7"]["diff"]
     d_stdp = d["vs_on_auc_a7"]["stdp_off"]["diff"]
@@ -71,19 +71,19 @@ def main() -> None:
     ax_b.plot([0.31, 0.69], [d_inh, d_inh], color=PAL["muted"], lw=0.75, ls=":")
     ax_b.plot([1.31, 1.69], [d_tot, d_tot], color=PAL["muted"], lw=0.75, ls=":")
 
-    ax_b.text(0, d_inh + 0.008, f"+{d_inh:.3f}\n17% (*)", ha="center", va="bottom",
-              fontsize=6.2, fontweight="bold", color=PAL["stdp_off"])
-    ax_b.text(1, d_inh + d_stdp / 2.0, f"+{d_stdp:.3f}\n83% (***)", ha="center", va="center",
+    ax_b.text(0, d_inh + 0.008, f"+{d_inh:.3f}\n(p=0.011)", ha="center", va="bottom",
+              fontsize=6.0, fontweight="bold", color=PAL["stdp_off"])
+    ax_b.text(1, d_inh + d_stdp / 2.0, f"+{d_stdp:.3f}\n(***)", ha="center", va="center",
               fontsize=6.0, fontweight="bold", color=PAL["white"])
     ax_b.text(2, d_tot + 0.008, f"+{d_tot:.3f}\nTotal (***)", ha="center", va="bottom",
-              fontsize=6.2, fontweight="bold", color=PAL["ink"])
+              fontsize=6.1, fontweight="bold", color=PAL["ink"])
 
     ax_b.set_xticks([0, 1, 2])
-    ax_b.set_xticklabels(["Inhibitory\nscaling", "Reversed\nE$\\to$E STDP", "Total lift\nvs. frozen"], fontsize=6.7)
+    ax_b.set_xticklabels(["Scaling only\nvs. frozen", "+ Exc. STDP\n(E$\\to$E & E$\\to$I)", "Total lift\nvs. frozen"], fontsize=6.4)
     ax_b.set_ylim(0, 0.205)
     ax_b.set_yticks([0.0, 0.05, 0.10, 0.15, 0.20])
-    ax_b.set_ylabel("Online $\\Delta$ROC-AUC")
-    ax_b.set_title("Mechanistic decomposition", loc="left")
+    ax_b.set_ylabel("Late-window $\\Delta$ROC-AUC")
+    ax_b.set_title("Conditional ablation contrasts", loc="left")
     clean_axes(ax_b)
     panel_label(ax_b, "B", x=-0.18, y=1.06)
 
@@ -118,7 +118,7 @@ def main() -> None:
     ax_c.set_ylim(0, 11.4)
     ax_c.set_yticks([0, 2, 4, 6, 8, 10])
     ax_c.set_ylabel("Bipedal push survival (s)")
-    ax_c.set_title("Embodied push-recovery stress-test", loc="left")
+    ax_c.set_title("Offline alarm replay (15% FA)", loc="left")
     clean_axes(ax_c)
     panel_label(ax_c, "C", x=-0.14, y=1.06)
 

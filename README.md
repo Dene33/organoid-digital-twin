@@ -2,7 +2,7 @@
 
 Self-contained LaTeX manuscript, Supplementary Material, minimalist vector figures, exported summary-only benchmark snapshots, and automated numerical + readability audit for:
 
-> **A Biophysical Digital Twin of Human Cortical Organoids for Multi-Hour Plasticity and Closed-Loop Benchmarks**
+> **A Biophysical Digital Twin of Human Cortical Organoids for Hour-Long Plasticity and Closed-Loop Benchmarks**
 
 - **Frozen simulation engine & benchmark codebase:** [`Dene33/biocomputing`](https://github.com/Dene33/biocomputing) (commit `d15b224`)
 - **Manuscript & figure reproduction repository:** [`Dene33/organoid-digital-twin`](https://github.com/Dene33/organoid-digital-twin)
@@ -14,7 +14,7 @@ organoid-digital-twin/
 ├── paper/
 │   ├── main.tex              # Main preprint manuscript (eLife / bioRxiv style)
 │   ├── main.pdf              # Compiled main manuscript PDF
-│   ├── supp.tex              # Supplementary Material (Tables S1–S4, Eqs. S1–S9, Fig. S1)
+│   ├── supp.tex              # Supplementary Material (Tables S1–S4, Eqs. S1–S14, Fig. S1)
 │   ├── supp.pdf              # Compiled Supplementary Material PDF
 │   ├── refs.bib              # Verified bibliography (26 entries)
 │   ├── table_s1_ledger.tex   # Auto-generated full 32-entry Track V ledger (zero omissions)
@@ -57,7 +57,7 @@ tectonic -X compile paper/supp.tex
 
 ## Confidentiality & External Dependencies
 
-- **Zero confidential wetware recordings** are distributed in this repository. Only pooled aggregate calibration bands (5th–95th percentiles and medians) derived from FinalSpark `fs369`/`fs437` recordings are included; the real-organoid raster in Figure 1B uses exclusively the public CC BY 4.0 TU Munich FinalSpark dataset ([Zenodo 10.5281/zenodo.22755004](https://doi.org/10.5281/zenodo.22755004), Itatani & Zavaglia, 2026).
+- **Zero confidential wetware recordings** are distributed in this repository. Only pooled aggregate calibration bands and medians derived from FinalSpark `fs369`/`fs437` recordings are included; the real-organoid raster in Figure 1B uses exclusively the public CC BY 4.0 TU Munich FinalSpark dataset ([Zenodo 10.5281/zenodo.22755004](https://doi.org/10.5281/zenodo.22755004), Itatani & Zavaglia, 2026).
 - All figure regeneration, table compilation, and numerical audits in this repository run purely on CPU without external robotics dependencies. Re-executing live MuJoCo Asimov 1 simulations inside `Dene33/biocomputing` additionally requires Menlo Research's external `cyclotron` interface and reference policy (`policy.onnx`), which are not redistributed.
 
 ## Licenses

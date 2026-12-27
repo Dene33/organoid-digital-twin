@@ -46,6 +46,7 @@ def main() -> int:
         "V-tier1-b2", "V-app4a", "V-app4b", "on_auc_a7", "po_auc_a7", "ret_z_shift",
         "legacy_bar_065", "gpu_20k", "knees_0.45", "payload_20kg", "fs369", "fs437",
         "2A_primary_and_stdp", "1A_confirmed", "ee_gt10", "ie_ratio", "thin-targets",
+        "stand_push", "t1_strict", "t1_full_persist", "t1_evoked", "v1 base",
     ]
     for tok in jargon_tokens:
         escaped = tok.replace("_", "\\_")
@@ -81,6 +82,21 @@ def main() -> int:
     check("ai_disclosure_present",
           "AI Assistance Disclosure" in main_tex,
           "must include AI Assistance Disclosure")
+    check("no_multi_hour_overclaim",
+          "multi-hour" not in low_main and "multi-hour" not in supp_tex.lower(),
+          "title and text must say hour-long, not multi-hour")
+    check("no_83_17_causal_decomp",
+          "83\\%" not in main_tex and "17\\%" not in main_tex,
+          "must report conditional contrasts, not order-dependent 83%/17% causal shares")
+    check("offline_replay_and_stand_push_disclosed",
+          "offline alarm replay" in low_main and "pelvis" in low_main and "zero commanded walking velocity" in low_main,
+          "must disclose offline alarm replay and standing-under-pushes pelvis-mass task")
+    check("rest_plasticity_active_disclosed",
+          "plasticity remaining active" in low_main and "plasticity still active" in low_main,
+          "must disclose that plasticity remained active during 30 s and 60 s silent rests")
+    check("ei_stdp_disclosed",
+          "E$\\to$E and E$\\to$I" in main_tex and "E$\\rightarrow$I" in supp_tex,
+          "must disclose STDP acts on both E->E and E->I synapses")
 
     # ------------------------------------------------------------------
     # 3. Calibration card & hold-out (card.json, stage2ab_bracket, stage2c_holdout, fs437)
@@ -120,21 +136,35 @@ def main() -> int:
     has_in(main_tex, "1/9", "main_fs437_1_of_9")
     has_in(t_s2, "2.146", "table_s2_fs437_rate_mean_2146")
     has_in(t_s2, "\\textbf{1 / 9}", "table_s2_fs437_1_of_9")
+    for token in ["12 empirical", "5 widened", "Wilson 95\\%", "design floor", "2/8", "72 of 72", "7 of 8"]:
+        has_in(main_tex, token, f"main_card_honesty_{token}")
+    has_in(t_s4, "Wilson 95\\%", "table_s4_wilson_rule")
+    has_in(t_s4, "Widened 2-org", "table_s4_widened_rule")
+    has_in(t_s4, "uneval.", "table_s4_uneval_label")
 
     # ------------------------------------------------------------------
-    # 4. Legacy v1 drift & takeover (drift.json, drift_multiplicative, takeover_results)
+    # 4. Legacy v1 drift & takeover + twin 10-min measured drift
     # ------------------------------------------------------------------
     dr = {e["stdp_scale"]: e for e in load("drift.json")}
     drm = {e["stdp_scale"]: e for e in load("drift_multiplicative.json")}
     tk = load("takeover_results.json")
+    d10 = load("app4a_drift_10m.json")
     r_add = dr[1.0]["hz_per_electrode_10s"]
     r_mul = drm[1.0]["hz_per_electrode_10s"]
     check("v1_drift_add_719x", abs(r_add[-1] / r_add[0] - 7.19) < 0.05, f"got {r_add[-1]/r_add[0]:.3f}")
     check("v1_drift_mul_487x", abs(r_mul[-1] / r_mul[0] - 4.87) < 0.05, f"got {r_mul[-1]/r_mul[0]:.3f}")
+    check("v1_drift_gain_2458",
+          dr[1.0]["gain_60s"][-1] == [[11.39, 0.11], [24.58, 2.66]],
+          f"got {dr[1.0]['gain_60s'][-1]}")
+    check("twin_10m_drift_measured",
+          round(d10["rev_mir_05"]["mean_hz"][0], 2) == 5.65 and round(d10["rev_mir_05"]["mean_hz"][-1], 2) == 4.82,
+          f"got {d10['rev_mir_05']['mean_hz'][0]} -> {d10['rev_mir_05']['mean_hz'][-1]}")
     check("v1_takeover_z732", abs(tk["reading"]["per_culture"]["0"]["z"] - 732.29) < 0.1,
           f"got {tk['reading']['per_culture']['0']['z']}")
-    has_in(main_tex, "7.2-fold", "main_v1_add_72x")
-    has_in(main_tex, "z = 732", "main_takeover_z_732")
+    for token in ["7.2-fold", "5.1-fold", "z = 732", "within-network", "6.00", "17.5", "5.65", "4.82", "24.6", "11.4"]:
+        has_in(main_tex, token, f"main_drift_takeover_{token}")
+    has_in(supp_tex, "5.65", "supp_drift_565")
+    has_in(supp_tex, "4.82", "supp_drift_482")
 
     # ------------------------------------------------------------------
     # 5. 60-minute Tier 1 endurance (tier1_b2.json)
@@ -157,7 +187,8 @@ def main() -> int:
           t1p["pass"] is True and t1p["frac_ratio"] == 0.134 and t1p["abs_ratio"] == 0.741
           and t1p["signed_change"] == -0.052 and t1p["site_ratio"] == 0.476 and abs(t1e["site_ratio"] - 4.345) < 1e-4,
           "tier1 le Feber metrics mismatch")
-    for token in ["0.83--1.03", "6.2\\%", "1.1\\%", "0.993", "1.030", "1.018", "4.35"]:
+    for token in ["0.83--1.03", "0.67--1.50", "50\\%", "6 of 8", "4 of 8", "6.2\\%", "1.1\\%",
+                  "0.993", "1.030", "1.018", "0/8 stimulated", "0.134", "0.741", "0.476", "4.35"]:
         has_in(main_tex, token, f"main_tier1_{token}")
 
     # ------------------------------------------------------------------
@@ -176,10 +207,14 @@ def main() -> int:
           and ba["frozen"]["on_auc_a7"] == 0.4924 and ba["dead"]["on_auc_a7"] == 0.5079
           and ba["live_plastic"]["po_auc_a7"] == 0.6514,
           "a2c AUC values mismatch")
-    stdp_share = a2["vs_on_auc_a7"]["stdp_off"]["diff"] / a2["vs_on_auc_a7"]["frozen"]["diff"]
-    inh_share = a2["stdp_off_vs_frozen"]["on_auc_a7"]["diff"] / a2["vs_on_auc_a7"]["frozen"]["diff"]
-    check("a2c_83_17_decomp", abs(stdp_share - 0.8309) < 0.002 and abs(inh_share - 0.1691) < 0.002,
-          f"got {stdp_share:.4f} / {inh_share:.4f}")
+    check("a2c_cond_contrasts",
+          abs(a2["vs_on_auc_a7"]["stdp_off"]["diff"] - 0.1199) < 1e-4
+          and abs(a2["stdp_off_vs_frozen"]["on_auc_a7"]["diff"] - 0.0244) < 1e-4
+          and abs(a2["stdp_off_vs_frozen"]["po_auc_a7"]["diff"] - 0.0332) < 1e-4,
+          "conditional contrast mismatch")
+    check("a2c_unsup_values",
+          ba["live_plastic"]["unsup_tpr15_a7"] == 0.18 and ba["live_plastic"]["unsup_fa15_a7"] == 0.074,
+          "unsupervised threshold sensitivity mismatch")
     check("a2c_surv_values",
           ba["live_plastic"]["reflex_mean_s"] == 6.88 and ba["stdp_off"]["reflex_mean_s"] == 5.42
           and ba["frozen"]["reflex_mean_s"] == 5.41 and ba["dead"]["reflex_mean_s"] == 5.27
@@ -187,8 +222,9 @@ def main() -> int:
           and a2["reflex_baselines"]["oracle_alarm"]["mean_s"] == 19.84,
           "a2c survival values mismatch")
     check("a2p_pilot_06468", a2p["by_arm"]["live_plastic"]["on_auc_a7"] == 0.6468, "pilot mismatch")
-    for token in ["0.6367", "0.5168", "0.4924", "0.5079", "0.6514", "0.1443", "0.1199",
-                  "32.67\\%", "6.88", "5.27", "5.42", "4.73", "19.84", "0.6468", "83\\%", "17\\%"]:
+    for token in ["0.6367", "0.5863", "0.5168", "0.4924", "0.5079", "0.6514", "0.1443", "0.1199",
+                  "0.0244", "0.0332", "0.613", "32.67\\%", "18.0\\%", "7.4\\%",
+                  "6.88", "5.27", "5.42", "5.55", "5.34", "0.236", "4.73", "19.84", "0.6468", "1.00"]:
         has_in(main_tex, token, f"main_study1_{token}")
 
     # ------------------------------------------------------------------
@@ -215,10 +251,12 @@ def main() -> int:
     check("a1p_pilot_6389", a1p["by_mode"]["coached"]["full_late"] == 0.6389, "a1 pilot mismatch")
     check("classical_exact",
           cb["toggle_on_1_fall_late"] == 0.9387 and cb["toggle_on_2_falls_late"] == 0.9664
-          and cb["oracle_ceiling_late"] == 0.9684,
+          and cb["oracle_ceiling_late"] == 0.9684
+          and cb["direct_replay_1_fall_late"] == 0.9306 and cb["direct_replay_2_falls_late"] == 0.9639,
           f"got {cb}")
-    for token in ["60.28\\%", "68.33\\%", "52.22\\%", "14.21", "51.94\\%", "47.78\\%", "50.28\\%",
-                  "3.89\\%", "59.38\\%", "+0.1445", "63.89\\%", "93.87\\%", "96.64\\%", "96.84\\%"]:
+    for token in ["60.28\\%", "68.33\\%", "52.22\\%", "14.21", "1.66", "51.94\\%", "47.78\\%", "50.28\\%",
+                  "3.89\\%", "59.38\\%", "+0.1445", "0.210", "7/12", "325", "345", "383",
+                  "63.89\\%", "93.87\\%", "96.64\\%", "96.84\\%", "93.06\\%", "96.39\\%"]:
         has_in(main_tex, token, f"main_study2_{token}")
 
     # ------------------------------------------------------------------
@@ -242,10 +280,12 @@ def main() -> int:
           and round(sum(a4b["setups"]["live_50hz"]["held_out"]["r2"]) / 5, 3) == 0.152
           and round(sum(a4b["setups"]["dead_50hz"]["held_out"]["r2"]) / 5, 3) == -0.004,
           "a4b mismatch")
-    for token in ["16.7", "20.85", "0/40", "0.15", "0.24", "-0.004"]:
+    for token in ["16.7", "20.85", "0.0097", "0.0194", "0/40", "0.15", "0.24", "-0.004"]:
         has_in(main_tex, token, f"main_box1_{token}")
-    for token in ["16.69", "16.00", "14.87", "0.930", "2.51", "2.08", "1.63", "1.72", "4.78", "0.152", "1.116"]:
+    for token in ["16.69", "16.00", "14.87", "0.0097", "0.0194", "0.930", "2.51", "2.08", "1.63", "1.72", "4.78", "0.152", "1.116"]:
         has_in(supp_tex, token, f"supp_boundary_{token}")
+    for token in ["0.693", "0.980", "1.15", "20.0\\text{ nS}", "\\tau_{\\text{dur}}", "20\\text{ substeps}"]:
+        has_in(supp_tex, token, f"supp_s3_eq_{token}")
 
     # ------------------------------------------------------------------
     # 9. Full Track V transparency ledger (all 32 entries)

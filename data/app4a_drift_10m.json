@@ -1,0 +1,14 @@
+{
+  "source": "outputs/app4a_cartpole_v2/jobs/app4a_drift_{rev_mir_05,off}_s{0..3}_*.json + s2b_map_b2_a6_mid_s{0..3}_*.json (biocomputing @ d15b224)",
+  "note": "Reconstructed 10-minute open-loop angle-rate firing rates (Hz/electrode) across n = 16 wells (4 chips, seeds 0-3) computed as rate_ratio_60s * max(rest_hz, 0.05).",
+  "n_wells": 16,
+  "minutes": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+  "rev_mir_05": {
+    "mean_hz": [5.6478, 5.0673, 5.1596, 5.1082, 4.8933, 4.8949, 4.8078, 4.9217, 4.7203, 4.8173],
+    "se_hz": [0.1629, 0.1253, 0.1507, 0.1208, 0.1931, 0.1289, 0.1203, 0.0923, 0.1314, 0.0998]
+  },
+  "off": {
+    "mean_hz": [5.7948, 5.0548, 5.2971, 5.2355, 5.1468, 5.1585, 5.1789, 5.3004, 4.963, 5.2296],
+    "se_hz": [0.1509, 0.1655, 0.1207, 0.1374, 0.1579, 0.1499, 0.1351, 0.1532, 0.1281, 0.1656]
+  }
+}

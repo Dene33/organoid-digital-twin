@@ -14,5 +14,11 @@
   },
   "oracle_ceiling_late": 0.9684,
   "toggle_on_1_fall_late": 0.9387,
-  "toggle_on_2_falls_late": 0.9664
+  "toggle_on_2_falls_late": 0.9664,
+  "direct_replay_1_fall_late": 0.9306,
+  "direct_replay_1_fall_count": [335, 360],
+  "direct_replay_2_falls_late": 0.9639,
+  "direct_replay_2_falls_count": [347, 360],
+  "direct_replay_oracle_late": 0.9639,
+  "direct_replay_oracle_count": [347, 360]
 }

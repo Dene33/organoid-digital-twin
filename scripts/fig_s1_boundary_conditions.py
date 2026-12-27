@@ -59,7 +59,7 @@ def main() -> None:
         ("live_200hz_edit", "Live\n200 Hz", PAL["twin_lt"]),
         ("dead_50hz_edit", "Blocked", PAL["dead"]),
         ("live_50hz_plastic_edit", "Plastic\n50 Hz", PAL["stdp_off"]),
-        ("silenced", "Silenced", PAL["v1"]),
+        ("silenced", "Silent", PAL["v1"]),
     ]
     xb = np.arange(len(arms_b))
     surv_b = [tb[k]["mean_s"] for k, _, _ in arms_b]
@@ -71,11 +71,11 @@ def main() -> None:
     for i, (k, _, _) in enumerate(arms_b):
         ax_b.text(i, surv_b[i] + se_b[i] + 0.5, f"{surv_b[i]:.1f} s",
                   ha="center", va="bottom", fontsize=5.8, color=PAL["ink"])
-    ax_b.text(4.0, 15.8, "All 32-electrode dish arms:\n0 / 40 full walks",
+    ax_b.text(4.0, 15.8, "All 32-electrode dish arms:\n0 / 40 full 20 s stands",
               ha="center", va="center", fontsize=6.6, fontweight="bold", color=PAL["v1"])
 
     ax_b.set_xticks(xb)
-    ax_b.set_xticklabels([l for _, l, _ in arms_b], fontsize=6.0)
+    ax_b.set_xticklabels([l for _, l, _ in arms_b], fontsize=5.5)
     ax_b.set_ylim(0, 23.5)
     ax_b.set_ylabel("Closed-loop bipedal survival (s)")
     ax_b.set_title("50 Hz vestibular relay (40 seeds)", loc="left")

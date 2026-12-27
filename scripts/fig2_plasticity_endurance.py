@@ -12,47 +12,61 @@ def main() -> None:
     setup_style()
     drift_add = load_json("drift.json")
     drift_mul = load_json("drift_multiplicative.json")
+    drift_tw = load_json("app4a_drift_10m.json")
     t1 = load_json("tier1_b2.json")
     traces = load_json("tier1_traces_60m.json")
 
     fig = plt.figure(figsize=(7.2, 5.2))
     gs = GridSpec(2, 2, figure=fig, height_ratios=[1.0, 1.08], hspace=0.44, wspace=0.34)
 
-    # Panel A: Legacy 2-minute STDP firing-rate explosion vs. stabilized twin
+    # Panel A: Legacy 2-minute STDP firing-rate explosion vs. measured 10-minute twin drift
     ax_a = fig.add_subplot(gs[0, 0])
     d_add = {e["stdp_scale"]: e for e in drift_add}
     d_mul = {e["stdp_scale"]: e for e in drift_mul}
-    t_s = np.arange(1, len(d_add[1.0]["hz_per_electrode_10s"]) + 1) * 10.0
+    t_leg_min = np.arange(1, len(d_add[1.0]["hz_per_electrode_10s"]) + 1) / 6.0
 
     add_y = d_add[1.0]["hz_per_electrode_10s"]
-    mul_y = d_mul[1.0]["hz_per_electrode_10s"][: len(t_s)]
+    mul_y = d_mul[1.0]["hz_per_electrode_10s"][: len(t_leg_min)]
     off_y = d_add[0.0]["hz_per_electrode_10s"]
-    ax_a.plot(t_s, add_y, color=PAL["v1"], lw=1.7, marker="o", ms=2.6,
-              label="Legacy additive STDP")
-    ax_a.plot(t_s, mul_y, color=PAL["stdp_off"], lw=1.4, ls="--", marker="^", ms=2.5,
-              label="Legacy multiplicative STDP")
-    ax_a.plot(t_s, off_y, color=PAL["frozen"], lw=1.2, ls=":",
-              label="Legacy plasticity off")
-    ax_a.axhline(5.90, color=PAL["twin"], lw=1.7, label="Organoid twin (10-min drift)")
+    ax_a.plot(t_leg_min, add_y, color=PAL["v1"], lw=1.6, marker="o", ms=2.2,
+              label="Legacy additive (2 min)")
+    ax_a.plot(t_leg_min, mul_y, color=PAL["stdp_off"], lw=1.35, ls="--", marker="^", ms=2.2,
+              label="Legacy mult. (2 min)")
+    ax_a.plot(t_leg_min, off_y, color=PAL["frozen"], lw=1.15, ls=":",
+              label="Legacy off (2 min)")
 
-    ax_a.text(121, add_y[-1], f"{add_y[-1]/add_y[0]:.1f}$\\times$", va="center", ha="left",
-              fontsize=6.8, fontweight="bold", color=PAL["v1"])
-    ax_a.text(121, mul_y[-1], f"{mul_y[-1]/mul_y[0]:.1f}$\\times$", va="center", ha="left",
-              fontsize=6.8, fontweight="bold", color=PAL["stdp_off"])
+    t_tw = np.asarray(drift_tw["minutes"], float)
+    tw_m = np.asarray(drift_tw["rev_mir_05"]["mean_hz"], float)
+    tw_ci = np.asarray(drift_tw["rev_mir_05"]["se_hz"], float) * 2.131
+    off_m = np.asarray(drift_tw["off"]["mean_hz"], float)
+    ax_a.fill_between(t_tw, tw_m - tw_ci, tw_m + tw_ci, color=PAL["twin"], alpha=0.22, lw=0)
+    ax_a.plot(t_tw, tw_m, color=PAL["twin"], lw=1.7, marker="s", ms=2.3,
+              label="Organoid twin, plastic (10 min)")
+    ax_a.plot(t_tw, off_m, color=PAL["twin_lt"], lw=1.1, ls="--",
+              label="Organoid twin, frozen (10 min)")
 
-    ax_a.set_xlim(5, 136)
-    ax_a.set_ylim(0, 65)
-    ax_a.set_xlabel("Stimulation time (s)")
+    ax_a.text(2.15, add_y[-1], f"{add_y[-1]/add_y[0]:.1f}$\\times$", va="center", ha="left",
+              fontsize=6.6, fontweight="bold", color=PAL["v1"])
+    ax_a.text(2.15, mul_y[-1], f"{mul_y[-1]/mul_y[0]:.1f}$\\times$", va="center", ha="left",
+              fontsize=6.6, fontweight="bold", color=PAL["stdp_off"])
+    ax_a.text(10.0, tw_m[-1] + 2.8, f"{tw_m[0]:.2f}$\\to${tw_m[-1]:.2f} Hz", va="bottom", ha="right",
+              fontsize=6.1, fontweight="bold", color=PAL["twin"])
+
+    ax_a.set_xlim(0.0, 10.6)
+    ax_a.set_ylim(0, 62)
+    ax_a.set_xticks([0, 2, 4, 6, 8, 10])
+    ax_a.set_xlabel("Stimulation time (min)")
     ax_a.set_ylabel("Firing rate (Hz / electrode)")
-    ax_a.set_title("Firing-rate runaway vs. stability", loc="left")
+    ax_a.set_title("Firing-rate runaway vs. measured drift", loc="left")
     clean_axes(ax_a)
-    ax_a.legend(loc="upper left", fontsize=6.1, ncol=1, borderaxespad=0.3)
+    ax_a.legend(loc="upper right", fontsize=5.6, ncol=1, borderaxespad=0.25)
     panel_label(ax_a, "A", x=-0.16, y=1.06)
 
-    # Panel B: Pathway takeover (legacy) vs. preserved separation after 60 min (twin)
+    # Panel B: Pathway takeover (archived legacy drift.json minute 2) vs. twin final 3-min mean
     ax_b = fig.add_subplot(gs[0, 1])
-    v1_own = np.array([11.2, 2.3])
-    v1_cross = np.array([0.8, 24.6])
+    g_leg = np.asarray(d_add[1.0]["gain_60s"][-1], float)
+    v1_own = np.diag(g_leg)
+    v1_cross = np.array([g_leg[0, 1], g_leg[1, 0]])
     orgs = t1["rev_mir_05"]["hour_rel"]["organoids"]
     v2_own = np.array([v for o in orgs.values() for v in o["own_end"]])
     v2_cross = np.array([v for o in orgs.values() for v in o["cross_end"]])
@@ -70,16 +84,20 @@ def main() -> None:
     ax_b.scatter(np.full(len(v2_own), 2.35) + rng.uniform(-0.14, 0.14, len(v2_own)), v2_own, s=12, color=PAL["ink"], alpha=0.65, zorder=5)
     ax_b.scatter(np.full(len(v2_cross), 3.35) + rng.uniform(-0.14, 0.14, len(v2_cross)), v2_cross, s=12, color=PAL["ink"], alpha=0.65, zorder=5)
 
-    ax_b.annotate("Takeover\n(24.6 spikes)", xy=(1.0, 24.6), xytext=(1.58, 23.0),
+    ax_b.axvline(1.68, color="#D8DEE6", lw=0.8, ls=":", zorder=1)
+    ax_b.annotate(f"Takeover\n({v1_cross.max():.1f})", xy=(1.0, v1_cross.max()), xytext=(1.58, 22.8),
                   fontsize=6.4, fontweight="bold", color=PAL["v1"], va="center",
                   arrowprops=dict(arrowstyle="->", color=PAL["v1"], lw=0.75))
     ax_b.text(2.85, 6.4, "16/16 wires\nseparated", ha="center", va="bottom",
               fontsize=6.5, fontweight="bold", color=PAL["twin"])
 
+    ax_b.text(0.5, 28.4, "Legacy (2 min)", ha="center", va="top", fontsize=6.2, fontweight="bold", color=PAL["v1"])
+    ax_b.text(2.85, 28.4, "Twin (min 58–60)", ha="center", va="top", fontsize=6.2, fontweight="bold", color=PAL["twin"])
+
     ax_b.set_xticks(xs)
-    ax_b.set_xticklabels(["Own\n(legacy)", "Cross\n(legacy)", "Own\n(60 min)", "Cross\n(60 min)"], fontsize=6.6)
+    ax_b.set_xticklabels(["Own", "Cross", "Own", "Cross"], fontsize=6.7)
     ax_b.set_ylim(0, 29)
-    ax_b.set_ylabel("Evoked reply (spikes / pulse)")
+    ax_b.set_ylabel("Pathway gain (spikes / pulse)")
     ax_b.set_title("Pathway separation vs. takeover", loc="left")
     clean_axes(ax_b)
     panel_label(ax_b, "B", x=-0.16, y=1.06)
@@ -99,7 +117,7 @@ def main() -> None:
             pass_labeled = True
         else:
             ax_c.plot(blocks_min, rel, color=PAL["stdp_off"], lw=1.25, ls="--", marker="^", ms=2.8,
-                      label="Calm; one wire < 0.55$\\times$ (2/8)" if not fail_labeled else None)
+                      label="Calm; one wire < 0.50$\\times$ (2/8)" if not fail_labeled else None)
             fail_labeled = True
 
     ax_c.set_xlim(8, 62)
