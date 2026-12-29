@@ -1,0 +1,225 @@
+{
+  "simulator_repo": "Dene33/biocomputing",
+  "revisions": {
+    "advance_spec_commit": "2ad8bfe",
+    "execution_commit_366_exp_jobs": "98a28a7",
+    "rescore_and_freeze_commit": "d03b651",
+    "prior_v3_paper_commit": "d15b224",
+    "map_jobs_note": "Local maps (12 chips s18-29): 10 created at 2ad8bfe + 2 at 98a28a7; Colab maps (8 chips s18-25): 8 created at 98a28a7. All 366 confirmatory experiment jobs ran at 98a28a7 (identical simulation physics; 98a28a7 fixed wall-clock multi-worker budget accounting prior to Colab launch)."
+  },
+  "deviations": [
+    "Colab 24 h VM recycle interrupted Exp 3 (60 m) at 20/24 jobs; resumed cleanly on an identical NVIDIA L4 / torch 2.14.1+cu130 / triton 3.8.0 runtime (homogeneous=True).",
+    "Exp 5 was reallocated from Colab L4 to local NVIDIA GeForce RTX 4060 Laptop GPU prior to job 1, reusing identical local maps (homogeneous=True).",
+    "Exp 5 executed trials lasted 24.0000 s when feedback was delivered vs 24.0045 s without feedback (+4.5 ms / 0.019%, due to 1 s chunk rounding in step_quiet_keep_tail prior to commit ce422a2). Coached and all three yoked arms share the exact same feedback schedule and timing pattern. Fixed to exact integer-dt chunking in ce422a2 with regression unit test; Exp 5 was not rerun.",
+    "Exp 2 secondary contrasts were split in ce422a2 into the pre-specified 4-contrast synaptic_class Holm family and an exploratory 2-contrast simple_effects_2x2 family.",
+    "v3_common.py statistical scoring was audited and updated in ce422a2 and d03b651 to remove 6-decimal p-value underflow, use tie-aware exact midrank permutation Wilcoxon tests (n<=14), and apply floating-point tie tolerance on unrounded values for exact sign-flip tests (0/82 discrepancies against exact rational arithmetic in Exps 4-5)."
+  ],
+  "track_v_ledger_entries": 38,
+  "summary_jsons": {
+    "exp1_transplant.json": {
+      "sha256": "c24311a8128647fc8d66ad03cd9c483101c30d500643b7d2d6ae80d4545876dc",
+      "bytes": 58649,
+      "source": "outputs/v3_suite/exp1_transplant/exp1_transplant.json"
+    },
+    "exp2_ablation.json": {
+      "sha256": "ca4a28150bda2b3e353d08fe79f9e5c0ea847a45c63a2456e180428c93f81ac6",
+      "bytes": 29854,
+      "source": "outputs/v3_suite/exp2_ablation/exp2_ablation.json"
+    },
+    "exp3_60m.json": {
+      "sha256": "86913da90f79c60d4d5055fadc8cd5aa33e7b9631f7e2d9f5aa6ea82757d7497",
+      "bytes": 224249,
+      "source": "outputs/v3_suite/exp3_endurance/60m/exp3_60m.json"
+    },
+    "exp3_180m.json": {
+      "sha256": "43553a0bf9ba0b88a74ab76e7799e918ad0ad5b3624c3c85b55b007c909669c1",
+      "bytes": 152989,
+      "source": "outputs/v3_suite/exp3_endurance/180m/exp3_180m.json"
+    },
+    "exp4_deviance.json": {
+      "sha256": "bf9087dc1b87120d8b80dc46311a35ce05d82d936c76ac6cfda91db6bdc4afd2",
+      "bytes": 23757,
+      "source": "outputs/v3_suite/exp4_deviance/exp4_deviance.json"
+    },
+    "exp5_reversal.json": {
+      "sha256": "3bce7e3c52299c34ea395766cd95d301f691b8f34f3c685c22d04f69b7f068a7",
+      "bytes": 24437,
+      "source": "outputs/v3_suite/exp5_reversal/exp5_reversal.json"
+    }
+  },
+  "raw_job_provenance": {
+    "maps": {
+      "n_json_jobs": 12,
+      "commits": {
+        "2ad8bfe": 10,
+        "98a28a7": 2
+      },
+      "stacks": {
+        "NVIDIA GeForce RTX 4060 Laptop GPU | torch 2.15.0+cu132 | cuda 13.2 | triton 3.9.0": 12
+      },
+      "homogeneous": true
+    },
+    "exp1_transplant": {
+      "n_json_jobs": 12,
+      "commits": {
+        "98a28a7": 12
+      },
+      "stacks": {
+        "NVIDIA GeForce RTX 4060 Laptop GPU | torch 2.15.0+cu132 | cuda 13.2 | triton 3.9.0": 12
+      },
+      "homogeneous": true
+    },
+    "exp2_ablation": {
+      "n_json_jobs": 144,
+      "commits": {
+        "98a28a7": 144
+      },
+      "stacks": {
+        "NVIDIA GeForce RTX 4060 Laptop GPU | torch 2.15.0+cu132 | cuda 13.2 | triton 3.9.0": 144
+      },
+      "homogeneous": true
+    },
+    "exp3_endurance/maps": {
+      "n_json_jobs": 8,
+      "commits": {
+        "98a28a7": 8
+      },
+      "stacks": {
+        "NVIDIA L4 | torch 2.14.1+cu130 | cuda 13.0 | triton 3.8.0": 8
+      },
+      "homogeneous": true
+    },
+    "exp3_endurance/60m": {
+      "n_json_jobs": 24,
+      "commits": {
+        "98a28a7": 24
+      },
+      "stacks": {
+        "NVIDIA L4 | torch 2.14.1+cu130 | cuda 13.0 | triton 3.8.0": 24
+      },
+      "homogeneous": true
+    },
+    "exp3_endurance/180m": {
+      "n_json_jobs": 6,
+      "commits": {
+        "98a28a7": 6
+      },
+      "stacks": {
+        "NVIDIA L4 | torch 2.14.1+cu130 | cuda 13.0 | triton 3.8.0": 6
+      },
+      "homogeneous": true
+    },
+    "exp4_deviance": {
+      "n_json_jobs": 120,
+      "commits": {
+        "98a28a7": 120
+      },
+      "stacks": {
+        "NVIDIA GeForce RTX 4060 Laptop GPU | torch 2.15.0+cu132 | cuda 13.2 | triton 3.9.0": 120
+      },
+      "homogeneous": true
+    },
+    "exp5_reversal": {
+      "n_json_jobs": 60,
+      "commits": {
+        "98a28a7": 60
+      },
+      "stacks": {
+        "NVIDIA GeForce RTX 4060 Laptop GPU | torch 2.15.0+cu132 | cuda 13.2 | triton 3.9.0": 60
+      },
+      "homogeneous": true
+    }
+  },
+  "exported_tables": [
+    {
+      "file": "v3_tables/exp1_chips.csv",
+      "rows": 216,
+      "bytes": 32787,
+      "sha256": "b8f9dac9c24a07527c1ab76c59c3946dc4b87c21492a3ab0eed3a8335b381e9a"
+    },
+    {
+      "file": "v3_tables/exp1_weights.csv",
+      "rows": 96,
+      "bytes": 9238,
+      "sha256": "4ef7d8a3bf743e1cb9362479b62a3a889e51f0bfb4dfd58e526a76645b6c94f4"
+    },
+    {
+      "file": "v3_tables/exp1_probes.csv.gz",
+      "rows": 17280,
+      "bytes": 289999,
+      "sha256": "097ffa69f335f758ae8861a27b3cdd96afa63cb619480f8caaa62b0c90b8c147"
+    },
+    {
+      "file": "v3_tables/exp2_chips.csv",
+      "rows": 84,
+      "bytes": 19826,
+      "sha256": "c0f62a9f1c68ad12fe874579d629d27a25ed8012684df88b9187a643f72c3e87"
+    },
+    {
+      "file": "v3_tables/exp2_sessions.csv",
+      "rows": 168,
+      "bytes": 31914,
+      "sha256": "7cf6d80afae491d645063e9ea4c78d40efd9d1010022789baadd4282f494b65a"
+    },
+    {
+      "file": "v3_tables/exp2_events.csv.gz",
+      "rows": 57120,
+      "bytes": 1000551,
+      "sha256": "fb889c39aebb0a74c6dcdcd31b256a89476a28262ca5c7b5fa74f5f7a6ef253d"
+    },
+    {
+      "file": "v3_tables/exp3_organoids_60m.csv",
+      "rows": 32,
+      "bytes": 6597,
+      "sha256": "aa1a9cf66f816f9d0d4948a5d8a2cf5e4cab62cc62b1ebb72d02a6fca5af2ab9"
+    },
+    {
+      "file": "v3_tables/exp3_traces_60m.csv",
+      "rows": 2400,
+      "bytes": 251111,
+      "sha256": "a30e6b7fb917b1b293104514d1eb057b5bbce929942615cb753a99d074fa847f"
+    },
+    {
+      "file": "v3_tables/exp3b_organoids_180m.csv",
+      "rows": 8,
+      "bytes": 2675,
+      "sha256": "7bd3f7f0266626fe22ed3788b352bc641998af9096a58ed920a470945905c877"
+    },
+    {
+      "file": "v3_tables/exp3b_traces_180m.csv",
+      "rows": 1320,
+      "bytes": 137526,
+      "sha256": "bd79f72d6ec5c58102a1e85f8aa04e8d7bfe519e8ddeea637089e35edff2a34e"
+    },
+    {
+      "file": "v3_tables/exp4_chips.csv",
+      "rows": 72,
+      "bytes": 20049,
+      "sha256": "73f7c011e1b2e8fc96e5d0ca48aa1d074f663ea60ee1935ff93a46b1feee605c"
+    },
+    {
+      "file": "v3_tables/exp4_companions.csv",
+      "rows": 96,
+      "bytes": 9925,
+      "sha256": "7cac2205849acb96f6ddb79f8247cd505c103034409762297e2d202cd6a3cce3"
+    },
+    {
+      "file": "v3_tables/exp4_events.csv.gz",
+      "rows": 36000,
+      "bytes": 382891,
+      "sha256": "500b970ebe169a7d596567212ae0125367dcaeecd8c32d430cae82b8935843f8"
+    },
+    {
+      "file": "v3_tables/exp5_chips.csv",
+      "rows": 60,
+      "bytes": 22724,
+      "sha256": "04c6ba94128b5e519179a7bb0ccdb4c17fd77f46544105dc755bdb22c49bc5ca"
+    },
+    {
+      "file": "v3_tables/exp5_trials.csv.gz",
+      "rows": 9000,
+      "bytes": 55521,
+      "sha256": "c294b55b0e8df1c30470dff818bbc8e3607860b5caa37b19da35199084c5fcdc"
+    }
+  ]
+}

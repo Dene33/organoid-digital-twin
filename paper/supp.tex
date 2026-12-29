@@ -16,7 +16,7 @@
 \usepackage{caption}
 \usepackage{xurl}
 \usepackage{hyperref}
-\usepackage{titlesec}
+\usepackage[nobottomtitles]{titlesec}
 \usepackage{setspace}
 \usepackage{fancyhdr}
 \emergencystretch=1.5em
@@ -31,7 +31,7 @@
   linkcolor=tealink,
   citecolor=tealink,
   urlcolor=tealink,
-  pdftitle={Supplementary Material: A Biophysical Digital Twin of Human Cortical Organoids}
+  pdftitle={Supplementary Material: Biophysical Calibration, Hour-Long Plasticity Stability, and Causal Synaptic Memory in a Human Cortical Organoid Simulator}
 }
 
 \renewcommand{\thesection}{S\arabic{section}}
@@ -66,34 +66,40 @@
 
 {\sffamily\footnotesize\bfseries\color{tealink} SUPPLEMENTARY MATERIAL}\par
 \vspace{4pt}
-{\sffamily\LARGE\bfseries\color{slateink}\raggedright A Biophysical Digital Twin of Human Cortical Organoids for Hour-Long Plasticity and Closed-Loop Benchmarks\par}
+{\sffamily\LARGE\bfseries\color{slateink}\raggedright Biophysical Calibration, Hour-Long Plasticity Stability, and Causal Synaptic Memory in a Human Cortical Organoid Simulator\par}
 \vspace{6pt}
-{\sffamily\small\color{mutedgray} First Last\textsuperscript{1,*} \quad\textbar\quad Frozen code: \texttt{Dene33/biocomputing} (\texttt{d15b224}) \quad\textbar\quad Paper repo: \texttt{Dene33/organoid-digital-twin}}\par
+{\sffamily\footnotesize\color{mutedgray} First Last\textsuperscript{1,*} \quad\textbar\quad Frozen code: \texttt{Dene33/biocomputing} (\texttt{d03b651}) \quad\textbar\quad Paper repo: \texttt{Dene33/organoid-digital-twin}}\par
 \vspace{6pt}
 {\color{tealink}\hrule height 1.1pt}
 \vspace{10pt}
 
-\section{Complete Track V Experimental Ledger (All 32 Entries)}
-To eliminate file-drawer bias, Table~\ref{tab:s1_ledger} lists every single Track~V milestone and experiment recorded in \texttt{scripts/ledger.py} at frozen commit \texttt{d15b224} ($N = 32$ entries: 5 \texttt{pass}, 4 \texttt{mixed}, 20 \texttt{fail}, 3 \texttt{info}; totaling $110.9\text{ GPU-h}$). Where verbatim historical ledger notes contain shorthand such as ``pre-registered'' or ``\texttt{PRE-COMMITTED}'', this refers strictly to internal local git commits (e.g., \texttt{c1b174a} for confirmatory Studies~1 and 2) made prior to GPU execution without an external public timestamp.
+\section{Complete Track V Experimental Ledger (All 38 Entries)}
+To eliminate file-drawer bias, Table~\ref{tab:s1_ledger} lists every Track~V milestone and experiment logged in \texttt{scripts/\allowbreak ledger.py} at frozen commit \texttt{d03b651} ($N = 38$ entries: 8 \texttt{pass}, 5 \texttt{mixed}, 20 \texttt{fail}, 5 \texttt{info}; totaling $203.6$ wall-clock GPU-h across local RTX~4060 and single-GPU Colab L4 runs). Where verbatim historical ledger notes contain shorthand such as ``pre-registered'' or ``\texttt{PRE-COMMITTED}'', this refers strictly to internal local git commits (e.g., \texttt{c1b174a}, \texttt{2ad8bfe}, \texttt{98a28a7}) made prior to GPU execution without an external public timestamp.
 
 \input{table_s1_ledger.tex}
 
 \clearpage
-\section{Boundary Conditions: Cart-Pole Habituation, 50~Hz Vestibular Relay, and Cohort Generalization}
+\section{Archived Embodied Robotics Benchmarks and Spontaneous Cohort Generalization}
 
-\subsection{Cautionary Closed-Loop Benchmarks (Figure~S1)}
-\textbf{Cart-Pole habituation (\texttt{V-app4a-cartpole-v2}).} Replicating the Robbins et~al.\ Cart-Pole protocol and its 10-minute open-loop angle-rate drift test across $n = 4$ chips (seeds \texttt{s0--3}, 16 organoids, 28 runs totaling $6.3$ simulated hours) completely eliminated the catastrophic rate meltdown observed in legacy simulations (0 runaways; open-loop firing ratio relative to frozen $= 0.930$, range $[0.747, 1.190]$; pathway specificity $8/16 = 50\%$, matching frozen $50\%$; reconstructed mean rate declined calmly from $5.65$ to $4.82\text{ Hz}$ over 10~min). All three pre-specified Cart-Pole acceptance flags (\texttt{drift\_pass}, \texttt{robbins\_pass}, \texttt{coach\_pass}) were \texttt{False}. In closed-loop 15-minute cycles, 75--100\% of chips reached the $20.85\text{ s}$ proficiency bar and adaptive feedback ($16.00\text{ s}$) outperformed uncoached controls ($14.87\text{ s}$, $+1.13\text{ s}$, one-sided $p = 0.0097$, two-sided $p = 0.0194$, 4/4 chips). However, plasticity-off \texttt{frozen} chips ($16.69\text{ s}$, late $17.06\text{ s}$) outperformed every plastic arm (\texttt{adaptive} $16.00\text{ s}$, \texttt{wrong-wire} $15.91\text{ s}$, \texttt{random} $15.71\text{ s}$, \texttt{no-coach} $14.87\text{ s}$), consistent with gentle habituation of the continuous angle-encoding reflex under reversed STDP ($4.80 \rightarrow 4.04\text{ Hz}$ in \texttt{no-coach}, $4.54 \rightarrow 3.92\text{ Hz}$ in \texttt{adaptive}, vs.\ steady $4.42 \rightarrow 4.27\text{ Hz}$ in \texttt{frozen}; Figure~\ref{fig:s1}A).
+\subsection{Historical Embodied Robotics Benchmarks (Figure~S1)}
+Prior to the confound-free mechanistic suite presented in the main text (Experiments~1--5 on seeds \texttt{s18--29}), the exact same frozen organoid simulator (\texttt{b2\_a6\_mid} + \texttt{rev\_mir\_05}) was evaluated across four embodied robotics benchmarks. All four are archived here transparently alongside their methodological caveats (Figure~\ref{fig:s1}).
 
-\textbf{50~Hz closed-loop vestibular relay (\texttt{V-app4b-vestibular-v2}).} Streaming five continuous 50~Hz or 200~Hz inertial sensor signals (3-axis gyroscope + 2-axis projected gravity) directly across all 32 electrodes of a virtual FinalSpark chip into the Asimov~1 standing-under-pushes controller failed across all 40 fresh test seeds: every dish arm scored 0/40 full 20~s stands (\texttt{live 50~Hz} $2.51 \pm 0.14\text{ s}$, \texttt{live 200~Hz} $2.08 \pm 0.10\text{ s}$, \texttt{plastic 50~Hz} $1.63 \pm 0.11\text{ s}$, \texttt{blocked} $1.72 \pm 0.00\text{ s}$, \texttt{silenced} $0.71 \pm 0.01\text{ s}$ vs.\ \texttt{ideal IMU} $40/40$ [$20.0\text{ s}$] and \texttt{passive fall} $4.78 \pm 0.18\text{ s}$; Figure~\ref{fig:s1}B). Live organoids saturated at $77.7\text{--}93.2\text{ Hz}$ with weak held-out linear decoding (mean $R^2 = 0.152$ at 50~Hz, $0.147$ at 200~Hz; Figure~\ref{fig:s1}C). Because legacy simulations on a 256-electrode planar sheet differed simultaneously in electrode count and biophysics, we do not attribute the drop from 40/40 to 0/40 to a single factor without an ablation. Simultaneously, the biophysical twin overturned the legacy dead-culture artifact: synaptically blocked chips became functionally deaf ($0.24\text{ Hz}$, $85.4\%$ zero-spike rows, mean $R^2 = -0.004$; live $>$ blocked, $p < 10^{-6}$). Across all 40 continuous non-reset 50~Hz episodes, reversed plasticity suffered 0/40 runaways, actively braking firing ($74.5 \rightarrow 44.2\text{ Hz}$) with bounded remodeling (\texttt{ee\_ratio} $= 0.943$, E$\to$E \texttt{ee\_gt10} $= 32.6\%$, \texttt{ie\_ratio} $= 1.116$, \texttt{ie\_cap} $= 0.24\%$; Figure~\ref{fig:s1}D).
+\textbf{Asimov~1 oddball novelty detection and offline push replay (\texttt{V-app2-confirm}, $n = 12$ chips \texttt{s6--17}).} Across 12 chips running counterbalanced 300-event 5:1 oddball sequences (1~Hz), live plastic chips achieved pre-specified late-window (events 151--300) ROC-AUC $0.6367$ (full-stream $0.5863$; post-30~s rest $0.6514$), beating plasticity-off frozen ($0.4924$, $p = 3.95\times 10^{-7}$), synaptically blocked ($0.5079$, $p = 9.0\times 10^{-6}$), and STDP-off scaling-only ($0.5168$, $p = 1.0\times 10^{-6}$) on 12/12 chips (earlier exploratory pilot \texttt{V-app2-ssa-push}: $0.6468$). Replaying thresholded alarm outcomes offline onto 20~s MuJoCo standing-under-pushes episodes extended survival under labeled 15\%-false-alarm thresholding ($6.88\text{ s}$ vs.\ $5.42\text{ s}$ STDP-off, $5.41\text{ s}$ frozen, $5.27\text{ s}$ blocked, $4.73\text{ s}$ no-reflex floor, $19.84\text{ s}$ oracle; $p = 0.00089$ vs.\ frozen; Figure~\ref{fig:s1}A). Caveats: push reflexes used offline alarm replay calibrated with labeled in-window standards (unlabeled early-window thresholding gave $5.55\text{ s}$ vs.\ $5.34\text{ s}$, $p = 0.236$), plasticity remained active during the 30~s rest prior to frozen probes, and an STDP-only arm was absent (all three gaps resolved in main-text Experiments~1 and 2).
+
+\textbf{Asimov~1 fall-contingent discrete controller selection (\texttt{V-app1-confirm}, $n = 12$ chips \texttt{s6--17}).} Under two counterbalanced hidden faults ($0.45\times$ knee torque vs.\ $+20\text{ kg}$ pelvis mass) during 20~s standing-under-pushes bouts (zero commanded walking velocity), fall-contingent wrong-wire coaching raised pooled late-block standing to $60.28\%$ ($14.21\text{ s}$; $15.5\times$ uncorrected $3.89\%$ standing probability and $1.66\times$ mean survival) versus frozen ($51.94\%$, $p = 0.0148$), random-wire ($47.78\%$, $p = 0.00036$), and uncoached ($50.28\%$, $p = 0.00049$; pilot \texttt{V-app1-asimov-adapt}: $63.89\%$; Figure~\ref{fig:s1}B). Post-60~s rest retention reached $59.38\%$ standing and $+0.1445\,z$ (positive on 12/12 chips pooled, $p = 0.0040$ vs.\ frozen). Caveats: Block~2 post-reversal standing alone ($52.22\%$ vs.\ $46.67\%$ frozen, $p = 0.210$, 7/12 positive neural shifts) was weaker than Block~1 ($68.33\%$), fall-triggered stimulation counts differed across arms (325 coached, 345 frozen, 383 random trains), plasticity remained active during the 60~s rest, no yoked open-loop replay arm was included (all resolved in main-text Experiment~5), and a trivial 1-fall software toggle achieves $93.06\%$ on direct replay ($93.87\%$ analytical Markov expectation; 2-fall toggle $96.39\%$ / $96.64\%$; oracle ceiling $96.84\%$).
+
+\textbf{Cart-Pole reflex habituation (\texttt{V-app4a-cartpole-v2}, $n = 4$ chips \texttt{s0--3}).} Replicating the Robbins et~al.\ Cart-Pole protocol and its 10-minute open-loop angle-rate drift test (28 runs, 6.3~sim-h) eliminated legacy rate meltdown (0 runaways; open-loop ratio relative to frozen $0.930$, range $[0.747, 1.190]$; reconstructed mean rate declined calmly from $5.65$ to $4.82\text{ Hz}$ over 10~min). All three predefined acceptance flags were \texttt{False}. Although adaptive feedback ($16.00\text{ s}$) outperformed uncoached controls ($14.87\text{ s}$, one-sided $p = 0.0097$, two-sided $p = 0.0194$, 4/4 chips), plasticity-off frozen chips ($16.69\text{ s}$) outperformed every plastic arm ($14.87\text{--}16.00\text{ s}$), demonstrating gentle habituation of continuous high-rate reflexes under reversed STDP (Figure~\ref{fig:s1}C).
+
+\textbf{50~Hz closed-loop vestibular relay (\texttt{V-app4b-vestibular-v2}, 40 fresh seeds).} Streaming five continuous 50~Hz or 200~Hz inertial sensor signals directly across 32 electrodes into the Asimov~1 controller scored 0/40 full 20~s stands across every dish arm (\texttt{live 50~Hz} $2.51 \pm 0.14\text{ s}$, \texttt{live 200~Hz} $2.08 \pm 0.10\text{ s}$, \texttt{plastic 50~Hz} $1.63 \pm 0.11\text{ s}$, \texttt{blocked} $1.72 \pm 0.00\text{ s}$, \texttt{silenced} $0.71 \pm 0.01\text{ s}$ vs.\ \texttt{ideal IMU} $40/40$ [$20.0\text{ s}$] and \texttt{passive fall} $4.78 \pm 0.18\text{ s}$; Figure~\ref{fig:s1}D). Live chips saturated at $77.7\text{--}93.2\text{ Hz}$ (mean held-out linear decoding $R^2 = 0.152$ at 50~Hz), whereas synaptically blocked chips became virtually deaf ($0.24\text{ Hz}$, $85.4\%$ zero-spike rows, $R^2 = -0.004$; live $>$ blocked, $p < 10^{-6}$). Because legacy 256-electrode planar sheets differed simultaneously in electrode count and biophysics, the drop from 40/40 to 0/40 is not attributed to a single factor. Across all 40 non-reset 50~Hz episodes, reversed plasticity suffered 0/40 runaways ($74.5 \to 44.2\text{ Hz}$, \texttt{ee\_gt10} $= 32.6\%$, \texttt{ie\_ratio} $= 1.116$, 0.24\% capped).
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{../figures/fig_s1_boundary_conditions.pdf}
-  \caption{\textbf{Boundary conditions where reversed plasticity and 32-electrode bandwidth fail.}
-  (\textbf{A}) Cart-Pole balance duration ($n = 4$ chips, 6.3~sim-h): zero runaways and 75--100\% proficiency, yet plasticity-off frozen chips ($16.7\text{ s}$) outperform every plastic arm ($14.9\text{--}16.0\text{ s}$; adaptive vs.\ no-coach one-sided $p = 0.0097$, two-sided $p = 0.0194$, all three preset pass flags \texttt{False}).
-  (\textbf{B}) Direct 50~Hz vestibular relaying across 40 fresh seeds: all 32-electrode dish arms score 0/40 full 20~s stands ($0.7\text{--}2.5\text{ s}$) versus ideal sensors ($20.0\text{ s}$, 40/40) and passive falling ($4.8\text{ s}$).
-  (\textbf{C}) Held-out open-loop linear decoding $R^2$: live 32-electrode chips yield mean $R^2 = 0.15$, whereas synaptically blocked chips are virtually deaf ($0.24\text{ Hz}$, $R^2 = -0.004$).
-  (\textbf{D}) Continuous non-reset 50~Hz plastic stability across 40 episodes: 0/40 runaways with bounded E$\to$E remodeling (32.6\%, top) and smooth I$\to$E scaling (1.116, 0.24\% capped, bottom).}
+  \includegraphics[width=\textwidth]{../figures/fig_s1_embodied_benchmarks.pdf}
+  \caption{\textbf{Historical embodied robotics benchmarks archived from prior evaluations of the frozen simulator.}
+  (\textbf{A}) Asimov~1 oddball novelty detection and offline push replay ($n = 12$ chips, seeds \texttt{s6--17}; labeled 15\% FA threshold).
+  (\textbf{B}) Asimov~1 fall-contingent discrete controller selection ($n = 12$ chips, seeds \texttt{s6--17}; pooled online and post-60~s rest standing vs.\ 1-fall classical toggle).
+  (\textbf{C}) Cart-Pole balance duration ($n = 4$ chips, 6.3~sim-h): zero runaways, yet frozen chips ($16.7\text{ s}$) outperform every plastic arm ($14.9\text{--}16.0\text{ s}$).
+  (\textbf{D}) Direct 50~Hz vestibular relay across 40 fresh seeds: all 32-electrode dish arms score 0/40 stands, while synaptically blocked chips are functionally deaf ($0.24\text{ Hz}$, $R^2 = -0.004$).}
   \label{fig:s1}
 \end{figure}
 
@@ -154,14 +160,18 @@ Each well sits on 8 electrodes arranged in a $3\times 4$ grid omitting corners (
 
 Extracellular spike detection assigns each neuron a log-normal somatic amplitude $A_{0,i} = 98\,\exp(0.5\,\mathcal{N}(0,1))\text{ }\mu\text{V}$, attenuated at electrode $c$ by $A_{c,i} = A_{0,i}[1 + (d_{c,i}/50\text{ }\mu\text{m})^2]^{-3/2}$ (zeroed below $10\text{ }\mu\text{V}$). Spikes crossing $6\sigma_{\text{noise}} = 30\text{ }\mu\text{V}$ ($\sigma_{\text{noise}} = 5\text{ }\mu\text{V}$) pass through FinalSpark's empirical $3.0\text{ ms}$ detector dead time, retaining $50\%$ of events occurring within $3.0\text{ ms}$ of a previously kept spike on the same channel.
 
-\subsection{Stabilized Reversed Plasticity (\texttt{rev\_mir\_05})}
-Excitatory-output plasticity acts on \emph{all} synapses originating from excitatory neurons ($\mathcal{S}_{\text{exc}} = \{(i,j): i \in \mathcal{E}\}$, encompassing both E$\rightarrow$E [$\approx 80\%$] and E$\rightarrow$I [$\approx 20\%$] synapses). Dimensionless reversed additive pair-STDP increments are scaled into physical conductance units by $w_{\max} = 20.0\text{ nS}$, combined with postsynaptic cubic heterosynaptic pull and batched passive forgetting every $k_{\text{forget}} = 20$ substeps ($10\text{ ms}$):
+\subsection{Stabilized Reversed Plasticity (\texttt{rev\_mir\_05}) and Synaptic-Class Targeting}
+Excitatory-output plasticity acts on a selectable synaptic subset $\mathcal{S}_{\text{target}} \subseteq \mathcal{S}_{\text{exc}} = \{(i,j): i \in \mathcal{E}\}$ controlled by \texttt{exc\_target}: $\mathcal{S}_{\text{all}} = \mathcal{S}_{\text{exc}}$ (both E$\rightarrow$E [$\approx 80\%$] and E$\rightarrow$I [$\approx 20\%$], default in the full model), $\mathcal{S}_{\text{ee}} = \{(i,j): i \in \mathcal{E}, j \in \mathcal{E}\}$ (E$\rightarrow$E-only ablation), or $\mathcal{S}_{\text{ei}} = \{(i,j): i \in \mathcal{E}, j \in \mathcal{I}\}$ (E$\rightarrow$I-only ablation). For $(i,j) \in \mathcal{S}_{\text{target}}$, dimensionless reversed additive pair-STDP increments are scaled into physical conductance units by $w_{\max} = 20.0\text{ nS}$, combined with postsynaptic cubic heterosynaptic pull and batched passive forgetting every $k_{\text{forget}} = 20$ substeps ($10\text{ ms}$):
 \begin{align}
 \Delta w^{\text{STDP}}_{ij} &= w_{\max}\bigl(-A_+ x_{\text{pre},i} s_j + A_- y_{\text{post},j} s_i\bigr), \\
 \Delta w^{\text{forget}}_{ij} &= -\frac{k_{\text{forget}}\Delta t}{\tau_{\text{forget}}}(w_{ij} - w_{0,ij}) \quad (\text{every } 20\text{ substeps}), \\
 \Delta w^{\text{het}}_{ij} &= -\min\!\left(1, \beta z_j^3\right)(w_{ij} - w_{0,ij}) \cdot s_j,
 \end{align}
-with weights clamped to $[0, w_{\max}]$ after updates, where $A_+ = 0.012 \times 0.05 = 6.0\times 10^{-4}$ ($w_{\max}A_+ = 0.012\text{ nS}$), $A_- = 0.010 \times 0.05 = 5.0\times 10^{-4}$ ($w_{\max}A_- = 0.010\text{ nS}$), $\tau_+ = \tau_- = 20\text{ ms}$, $\tau_{\text{forget}} = 2{,}700\text{ s}$, $\beta = 10^{-3}$, and $z_j$ decays with $\tau_z = 33.7\text{ ms}$ and increments by $1$ per postsynaptic spike. In summary weight diagnostics, \texttt{ee\_gt10} tracks E$\rightarrow$E synapses specifically, whereas the \texttt{stdp\_off} immutability assertion verifies bit-exact equality of all $\mathcal{S}_{\text{exc}}$ (E$\rightarrow$E and E$\rightarrow$I) weights against $w_0$. Inhibitory I$\rightarrow$E synapses are scaled multiplicatively every $\Delta t_{\text{step}} = 200\text{ ms}$:
+with weights clamped to $[0, w_{\max}]$ after updates, where $A_+ = 0.012 \times 0.05 = 6.0\times 10^{-4}$ ($w_{\max}A_+ = 0.012\text{ nS}$), $A_- = 0.010 \times 0.05 = 5.0\times 10^{-4}$ ($w_{\max}A_- = 0.010\text{ nS}$), $\tau_+ = \tau_- = 20\text{ ms}$, $\tau_{\text{forget}} = 2{,}700\text{ s}$, $\beta = 10^{-3}$, and $z_j$ decays with $\tau_z = 33.7\text{ ms}$ and increments by $1$ per postsynaptic spike. For the integral-matched conventional STDP control (\texttt{conv\_stdp} in Experiment~2), the timing window is reflected to non-reversed sign with swapped amplitudes ($A_+^{\text{conv}} = 5.0\times 10^{-4}$, $A_-^{\text{conv}} = 6.0\times 10^{-4}$):
+\begin{equation}
+\Delta w^{\text{STDP,conv}}_{ij} = w_{\max}\bigl(+A_+^{\text{conv}} x_{\text{pre},i} s_j - A_-^{\text{conv}} y_{\text{post},j} s_i\bigr),
+\end{equation}
+preserving the exact signed integral $(A_+^{\text{conv}} - A_-^{\text{conv}})\tau = (-A_+ + A_-)\tau = -2.0\times 10^{-3}\text{ ms}$ (unscaled $-0.002$). Inhibitory I$\rightarrow$E synapses are scaled multiplicatively every $\Delta t_{\text{step}} = 200\text{ ms}$:
 \begin{equation}
 w_{ij} \leftarrow \text{clip}\!\Bigl(w_{ij} \exp\!\bigl[\text{clip}(\eta \Delta t_{\text{step}}(r_j - r_j^*), -2, 2)\bigr],\; 0.88\,w_{0,ij},\; \min(2.5\,w_{0,ij},\, 30\text{ nS})\Bigr),
 \end{equation}
@@ -169,7 +179,7 @@ where $r_j$ is an exponential firing-rate estimate ($\tau_{\text{rate}} = 20\tex
 
 \begin{table}[htbp]
 \centering\scriptsize\sffamily
-\caption{Complete frozen parameter table for Digital Twin v2.0 (\texttt{OrganoidV2} + \texttt{fs8\_v2}, preset \texttt{b2\_a6\_mid} + \texttt{rev\_mir\_05}) verbatim from \texttt{organoid\_v2.py}, \texttt{electrodes.py}, \texttt{plasticity.py}, and \texttt{app2\_confirm.json}.}\label{tab:s3_params}
+\caption{Complete frozen parameter table for Digital Twin v2.0 (\texttt{OrganoidV2} + \texttt{fs8\_v2}, preset \texttt{b2\_a6\_mid} + \texttt{rev\_mir\_05}) verbatim from \texttt{organoid\_v2.py}, \texttt{electrodes.py}, \texttt{plasticity.py}, and \texttt{v3\_common.py} at commit \texttt{d03b651}.}\label{tab:s3_params}
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}llll@{}}
 \toprule
@@ -206,8 +216,8 @@ where $r_j$ is an exponential firing-rate estimate ($\tau_{\text{rate}} = 20\tex
  & $A_0$, spread, $d_0$, falloff, thr, dead & $98\text{ }\mu\text{V}$, $0.5$, $50\text{ }\mu\text{m}$, $3.0$; $6\sigma$ ($30\text{ }\mu\text{V}$); $3\text{ ms}$ ($0.5$) & Amplitude falloff + FinalSpark 3~ms dead time \\
 \midrule
 \multirow{3}{*}{\texttt{rev\_mir\_05}}
- & Reversed STDP $A_+$, $A_-$, $\tau_{\pm}$, $\tau_{\text{forget}}$ & $6\times 10^{-4}$; $5\times 10^{-4}$; $20\text{ ms}$; $2{,}700\text{ s}$ & All E-output (E$\to$E/I), $\times 20\text{ nS}$, 20-step forget \\
- & Heterosynaptic $\beta$, $\tau_z$, power & $10^{-3}$; $33.7\text{ ms}$; $3.0$ & Postsynaptic cubic pull on all E-output synapses \\
+ & Reversed STDP $A_+$, $A_-$, $\tau_{\pm}$, $\tau_{\text{forget}}$ & $6\times 10^{-4}$; $5\times 10^{-4}$; $20\text{ ms}$; $2{,}700\text{ s}$ & Target mask (\texttt{all}/\texttt{ee}/\texttt{ei}), $\times 20\text{ nS}$, 20-step forget \\
+ & Heterosynaptic $\beta$, $\tau_z$, power & $10^{-3}$; $33.7\text{ ms}$; $3.0$ & Postsynaptic cubic pull on targeted E-output \\
  & \texttt{InhibitoryScaling} $\eta$, $\tau_{\text{rate}}$, step, bounds & $3\times 10^{-7}$; $20\text{ s}$; $200\text{ ms}$; $[0.88, 2.5]\times$, $\le 30\text{ nS}$ & Unfloored 600~s resting rate targets (I$\to$E) \\
 \bottomrule
 \end{tabular}
@@ -218,5 +228,34 @@ where $r_j$ is an exponential firing-rate estimate ($\tau_{\text{rate}} = 20\tex
 Table~\ref{tab:s4_card19} reports all 19 scored rows of the biophysical calibration card across the legacy point-neuron baseline (\texttt{v1 base}) and our frozen organoid twin (\texttt{b2\_a6\_mid}) on tuning seeds \texttt{s0}, \texttt{s1}, and unseen hold-out seeds \texttt{s2--3}.
 
 \input{table_s4_card19.tex}
+
+\clearpage
+\section{Provenance, Deviations, Inferential Statistics, and Weight Summaries}
+
+\subsection{Provenance and Execution Deviations Audit (Table~S5)}
+Table~\ref{tab:s5_deviations} documents exact git revisions, GPU/software stacks, hardware-execution events, and statistical-rescoring updates across all 366 confirmatory Track~V v3 experiment jobs (plus 20 map jobs; 436 total raw job artifacts).
+
+\input{table_s5_deviations.tex}
+
+\clearpage
+\subsection{Complete Unrounded Inferential Statistics (Table~S6)}
+Table~\ref{tab:s6_v3_stats} lists every primary and secondary inferential contrast across Experiments~1, 2, 4, and 5 without $p$-value underflow. Every entry is independently reproduced with 0 discrepancies directly from the archived raw event and trial tables (\texttt{data/v3\_tables/}) by \texttt{scripts/recompute\_v3\_stats.py}.
+
+\input{table_s6_v3_stats.tex}
+
+\clearpage
+\subsection{Per-Chip Synaptic Weight-Remodeling Summaries (Figure~S2)}
+Figure~\ref{fig:s2} summarizes per-chip synaptic weight ratios and remodeled fractions ($|\Delta w| > 10\%$) across Experiments~1, 2, 3, 3B, and 5. Note that these panels display \emph{per-chip summary distributions} ($n = 12$ or $n = 8$ chips per condition), which are distinct from individual-synapse weight distributions within a single organoid.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../figures/fig_s2_weight_summaries.pdf}
+  \caption{\textbf{Per-chip synaptic weight-remodeling summaries across Experiments~1, 2, 3, 3B, and 5 (distinct from individual-synapse distributions).}
+  (\textbf{A}) Experiment~2 per-chip mean weight ratios ($w/w_0$) for E$\to$E, E$\to$I, and I$\to$E synapses across all 7 arms ($n = 12$ chips), illustrating E$\to$I depression in the E$\to$I-only arm ($0.977\times$) accompanied by compensatory I$\to$E elevation ($1.012\times$).
+  (\textbf{B}) Experiment~1 per-chip remodeled fractions during natural active-plasticity rest (condition~A*, end of training through $+30$, $+60$, and $+300$~s; $n = 12$ chips).
+  (\textbf{C}) Experiment~3 (60~min, $n = 8$ chips) and exploratory Experiment~3B (180~min, $n = 2$ chips) end-of-task per-chip remodeled fractions for stimulated versus unstimulated controls.
+  (\textbf{D}) Experiment~5 end-of-protocol per-chip remodeled fractions across all five multi-reversal arms ($n = 12$ chips).}
+  \label{fig:s2}
+\end{figure}
 
 \end{document}
