@@ -2,7 +2,7 @@
 
 Self-contained LaTeX manuscript, Supplementary Material, minimalist vector figures, exported summary JSONs + full-precision raw event/trial CSV tables, and standalone CPU-only statistical recomputation & truth audit for:
 
-> **Biophysical Calibration, Hour-Long Stability, and Causal Synaptic Memory in a Human Cortical Organoid Simulator**
+> **Stable Synaptic Plasticity and Causal Memory in Simulated Human Cortical Organoids**
 
 - **Frozen simulation engine & benchmark codebase:** [`Dene33/biocomputing`](https://github.com/Dene33/biocomputing) (frozen commit `d03b651`; advance specs `2ad8bfe`, 366 confirmatory experiment jobs at `98a28a7`)
 - **Manuscript & verification repository:** [`Dene33/organoid-digital-twin`](https://github.com/Dene33/organoid-digital-twin)
