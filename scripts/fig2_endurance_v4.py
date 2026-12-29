@@ -11,7 +11,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.gridspec import GridSpec
 
-from common_style import DATA, PAL, clean_axes, load_json, panel_label, save_fig, setup_style
+from common_style import DATA, PAL, assert_points_in_bounds, clean_axes, load_json, panel_label, save_fig, setup_style
 
 
 def read_csv(rel: str) -> list[dict]:
@@ -80,6 +80,7 @@ def main() -> None:
     ax_b.axhline(0.55, color=PAL["muted"], lw=0.80, ls=":", zorder=2)
     ax_b.axhline(1.00, color=PAL["grid"], lw=0.8, zorder=1)
 
+    pts_bx, pts_by = [], []
     for grp_x, rows in [(0.0, orgs60), (0.95, orgs180)]:
         for o in rows:
             wg_min = min(float(o["wire_gain_end_0"]), float(o["wire_gain_end_1"]))
@@ -87,6 +88,8 @@ def main() -> None:
             p50 = int(o["pass_core_50"]) == 1
             p55 = int(o["pass_core_55"]) == 1
             jx = grp_x + rng.uniform(-0.20, 0.20)
+            pts_bx.append(jx)
+            pts_by.append(wg_min)
             if p55:
                 ax_b.scatter(jx, wg_min, s=20, color=PAL["twin"], edgecolor=PAL["white"], lw=0.35, zorder=5)
             elif p50:
@@ -118,6 +121,7 @@ def main() -> None:
     ax_b.set_ylabel("Weakest pathway (× frozen)")
     ax_b.set_title("End-of-session pathway retention", loc="left")
     clean_axes(ax_b)
+    assert_points_in_bounds(ax_b, pts_bx, pts_by, "Fig2B")
     panel_label(ax_b, "B", x=-0.18, y=1.06)
 
     # Panel C: Stacked synaptic remodeling & inhibitory brake traces
@@ -190,8 +194,9 @@ def main() -> None:
         ("Evoked map\n(180 m: 8 / 8)", e180["t1_evoked"]["frac_ratio"], "FAIL (5.9× local)", "#D97A65"),
     ]
     ys = np.arange(len(tiers))[::-1]
-    ax_d.axvline(1.0, color=PAL["muted"], lw=0.85, ls="--", zorder=1)
-    ax_d.axvspan(0.0, 1.0, facecolor=PAL["twin_bg"], alpha=0.45, zorder=0)
+    ax_d.axvspan(0.0, 2.0, facecolor=PAL["twin_bg"], alpha=0.45, zorder=0)
+    ax_d.axvline(1.0, color=PAL["muted"], lw=0.80, ls="--", zorder=1)
+    ax_d.axvline(2.0, color=PAL["twin"], lw=0.85, ls=":", zorder=1)
 
     for yi, (lbl, fr, status, col) in zip(ys, tiers):
         if fr is None:
@@ -201,8 +206,8 @@ def main() -> None:
             ax_d.text(fr + 0.08, yi, f"{fr:.2f}  [{status}]", va="center", ha="left",
                       fontsize=5.1, fontweight="bold", color=PAL["ink"] if "PASS" in status else PAL["v1"])
 
-    ax_d.text(0.48, 4.65, "Stabilized (<1)", ha="center", va="bottom", fontsize=5.0, color=PAL["twin"], fontweight="bold")
-    ax_d.text(2.75, 4.65, "More change (>1)", ha="center", va="bottom", fontsize=5.0, color=PAL["v1"], fontweight="bold")
+    ax_d.text(0.94, 4.65, "Parity (1.0)", ha="right", va="bottom", fontsize=4.9, color=PAL["muted"], fontweight="bold")
+    ax_d.text(2.08, 4.65, "Pass limit (≤2.0)", ha="left", va="bottom", fontsize=4.9, color=PAL["twin"], fontweight="bold")
 
     ax_d.set_yticks(ys)
     ax_d.set_yticklabels([t[0] for t in tiers], fontsize=5.2)

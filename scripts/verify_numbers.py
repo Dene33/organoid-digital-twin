@@ -80,6 +80,10 @@ def main() -> int:
     check("no_hype_publicly_preregistered", "publicly pre-registered" not in low_main, "overclaimed public prereg")
     check("no_multi_hour_overclaim", "multi-hour" not in low_main and "multi-hour" not in supp_tex.lower(), "must say hour-long / 3-hour exploratory")
     check("no_83_17_decomp", re.search(r"(?<![0-9.])(?:83|17)\\%", main_tex) is None, "order-dependent 83/17 shares must stay removed")
+    check("no_erased_completely", "erased preference completely" not in low_main, "must not claim complete erasure")
+    check("no_zero_saturated_synapses", "zero saturated synapses" not in low_main, "must report measured near-cap I->E precision")
+    check("no_frozen_synaptic_trace", "frozen synaptic trace" not in low_main, "must say retained preference with plasticity disabled")
+    check("no_matches_replay_overclaim", "just as well" not in low_main and "just as strongly" not in low_main, "must not imply equivalence with replay")
     check("honest_calibrated_phrase", "population-level biophysical digital twin calibrated to" in low_main, "missing calibrated phrase")
     check("honest_local_commits", all(c in main_tex for c in ("2ad8bfe", "98a28a7", "d03b651")) and "without an external public timestamp" in supp_tex,
           "must cite frozen commits 2ad8bfe, 98a28a7, d03b651 in main.tex and disclose local-commit timestamping in supp.tex")
@@ -143,7 +147,7 @@ def main() -> int:
           and e180["t1_full_persist"]["organoids"] == [7, 8]
           and e180["t1_evoked"]["pass"] is False,
           "exp3 180m mismatch")
-    for tok in ["26/32", "81.3\\%", "24/32", "75.0\\%", "5 retention", "1 separation",
+    for tok in ["26/32", "27/32", "81.3\\%", "24/32", "75.0\\%", "5 retention", "1 separation", "2.908", "2.482", "0.00000", "0.00001", "0.00002",
                 "0.828", "1.064", "5.90\\%", "4.84\\%", "0.9933", "1.0268", "0.0065",
                 "0.786", "1.029", "6/8", "6.43\\%", "5.25\\%", "1.0374", "+0.0051", "+0.0062", "+0.0001", "+0.0012",
                 "27 stimulated and 28 unstimulated", "7 stimulated and 8 unstimulated", "0.506", "0.408", "2.049", "2.752", "2.818", "5.923"]:
@@ -163,11 +167,13 @@ def main() -> int:
           and ct60["B_vs_D_sufficiency"]["n_pos"] == 12 and ct60["A_vs_C_necessity"]["n_pos"] == 12
           and ct60["E_vs_C_reversal"]["n_pos"] == 0 and ct60["A_active_vs_D_natural"]["n_pos"] == 12,
           "exp1 mismatch")
+    e300_auc_lt = sum(x < 0.5 for x in e1["by_delay"]["300"]["by_cond"]["E"]["per_chip_auc_all7"])
+    check("exp1_300s_auc_11_of_12", e300_auc_lt == 11, f"expected 11/12 <0.5 at 300s, got {e300_auc_lt}")
     for tok in ["+0.8307", "+0.8812", "+0.9141", "-0.0875", "-0.2198", "-1.1000",
                 "+1.1339", "+0.9182", "1.23\\times 10^{-4}", "1.79\\times 10^{-5}", "5.02\\times 10^{-5}",
-                "+1.0542", "+1.0224", "+0.8380", "-1.1036", "11/12"]:
+                "+1.0542", "+1.0224", "+0.8380", "-1.1036", "11/12", "-0.2161", "-0.1604", "-0.2042"]:
         has_in(main_tex, tok, f"main_exp1_{tok}")
-    for tok in ["-1.0125", "+1.1010", "+0.0833", "+0.1323", "+0.0505", "1.89\\times 10^{-5}"]:
+    for tok in ["-1.0125", "+1.1010", "+0.0833", "+0.1323", "+0.0505", "1.89\\times 10^{-5}", "-0.2161", "-0.1604", "-0.2042"]:
         has_in(t_s6, tok, f"table_s6_exp1_{tok}")
 
     # ------------------------------------------------------------------
@@ -205,8 +211,10 @@ def main() -> int:
           and ld4["reg_gap5_matched"]["diff"] == 0.0766
           and e4["companion_overlap"]["n_all_le_015"] == 86 and e4["companion_overlap"]["n_wire_roles"] == 96,
           "exp4 mismatch")
-    for tok in ["+0.4443", "+0.4780", "+0.7655", "+0.0622", "0.00332", "86/96", "0.0224", "+0.0766", "0.426", "0.432"]:
+    for tok in ["+0.4443", "+0.4780", "+0.7655", "+0.0622", "0.00332", "86/96", "0.0224", "0.0467", "0.169", "0.100", "+0.0766", "0.426", "0.432"]:
         has_in(main_tex, tok, f"main_exp4_{tok}")
+    check("table_s6_separated_tost", "tab:s6b_tost" in t_s6 and "TOST" not in t_s6.split("\\end{longtable}")[0].split("\\endlastfoot")[1],
+          "Table S6 difference rows must stay separated from Table S6B TOST rows")
 
     # ------------------------------------------------------------------
     # 8. Exp 5: Multi-reversal & yoked replay
@@ -223,7 +231,8 @@ def main() -> int:
           and bm5["coached"]["total_fb_trains_sum"] == 500
           and c5["closed_loop_contingency_vs_replay"]["diff"] == -0.0194,
           "exp5 mismatch")
-    for tok in ["56.11\\%", "58.06\\%", "50.83\\%", "48.06\\%", "49.44\\%", "500",
+    for tok in ["56.11\\%", "58.06\\%", "50.83\\%", "48.06\\%", "49.44\\%", "500", "259/500", "0.0508",
+                "51.81\\%", "50.42\\%", "52.78\\%", "49.58\\%",
                 "0.0345", "0.0213", "0.0234", "+0.0964", "-1.94", "0.573", "0.639", "0.0235", "+12.50"]:
         has_in(main_tex, tok, f"main_exp5_{tok}")
 
@@ -232,7 +241,7 @@ def main() -> int:
     # ------------------------------------------------------------------
     for tok in ["0.6367", "0.4924", "6.88", "5.55", "60.28\\%", "52.22\\%", "93.06\\%", "16.69", "16.00", "0.152", "-0.004", "0.24"]:
         has_in(supp_tex, tok, f"supp_s2_robotics_{tok}")
-    for tok in ["0.693", "0.980", "1.15", "20.0\\text{ nS}", "\\tau_{\\text{dur}}", "20\\text{ substeps}", "exc\\_target", "A_+^{\\text{conv}}"]:
+    for tok in ["0.693", "0.980", "1.15", "20.0\\text{ nS}", "\\tau_{\\text{dur}}", "k_{\\text{forget}} = 20", "1 - \\frac{\\Delta t}{\\tau_{\\text{forget}}}", "summed per channel", "exc\\_target", "A_+^{\\text{conv}}"]:
         has_in(supp_tex, tok, f"supp_s3_eq_{tok}")
 
     # ------------------------------------------------------------------
@@ -255,7 +264,7 @@ def main() -> int:
     # ------------------------------------------------------------------
     # 11. Zero confidential FinalSpark raw/per-organoid files in data/
     # ------------------------------------------------------------------
-    forbidden = ["spontaneous.json", "fs369_raw", "fs437_raw", "group_days"]
+    forbidden = ["spontaneous.json", "evoked.json", "fs369_raw", "fs437_raw", "group_days"]
     bad_files = [p.name for p in DATA.rglob("*") if p.is_file() and any(f in p.name for f in forbidden)]
     check("zero_confidential_files", len(bad_files) == 0, f"found forbidden files: {bad_files}")
 

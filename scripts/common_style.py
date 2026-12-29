@@ -129,6 +129,24 @@ def ci95(vals) -> float:
     return float(t_crit * np.std(arr, ddof=1) / np.sqrt(n))
 
 
+def assert_points_in_bounds(ax: plt.Axes, xs, ys, label: str = "") -> None:
+    """Assert that every finite scatter-point center sits strictly inside axis limits."""
+    xlo, xhi = ax.get_xlim()
+    ylo, yhi = ax.get_ylim()
+    xa = np.asarray(xs, dtype=float).ravel()
+    ya = np.asarray(ys, dtype=float).ravel()
+    mask = np.isfinite(xa) & np.isfinite(ya)
+    xa, ya = xa[mask], ya[mask]
+    bad_x = np.where((xa < xlo) | (xa > xhi))[0]
+    bad_y = np.where((ya < ylo) | (ya > yhi))[0]
+    if len(bad_x) or len(bad_y):
+        raise AssertionError(
+            f"[{label}] Scatter centers outside bounds: "
+            f"x in [{xa.min():.4f}, {xa.max():.4f}] vs xlim ({xlo:.4f}, {xhi:.4f}); "
+            f"y in [{ya.min():.4f}, {ya.max():.4f}] vs ylim ({ylo:.4f}, {yhi:.4f})"
+        )
+
+
 def save_fig(fig: plt.Figure, stem: str) -> None:
     for ext in ("pdf", "png"):
         out = FIGS / f"{stem}.{ext}"

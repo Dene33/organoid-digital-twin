@@ -1,11 +1,11 @@
 # Exported Benchmark Data & Shareable Synthetic Raw Tables (`data/`)
 
-All JSON, NPZ, CSV, and CSV.GZ files in this directory are exported from the frozen `biocomputing` codebase (`https://github.com/Dene33/biocomputing`, frozen commit `d03b651`; advance specs `2ad8bfe`, 366 confirmatory Track V v3 jobs at `98a28a7`).
+All JSON, NPZ, CSV, and CSV.GZ files in this directory are exported from the frozen `biocomputing` codebase (`https://github.com/Dene33/biocomputing`, frozen commit `d03b651`; advance specs `2ad8bfe`, 360 main + 6 exploratory confirmatory Track V v3 experiment jobs = 366 jobs at `98a28a7`).
 
 ## Confidentiality Guarantee
 
-- **Zero confidential FinalSpark raw recordings, spike trains, or per-organoid / per-day tables** are present anywhere in this repository.
-- Where FinalSpark `fs369` or `fs437` recordings inform calibration targets (`card.json`, `evoked.json`, `fs437_summary.json`), only pooled aggregate summary statistics (5th–95th percentile bands and medians) are included.
+- **Zero confidential FinalSpark raw recordings, spike trains, or per-organoid / per-day tables** are present anywhere in this repository or its git history.
+- Where FinalSpark `fs369` or `fs437` recordings inform calibration targets (`card.json`, `fs437_summary.json`), only pooled aggregate summary bands and medians are included in this manuscript repository.
 - The real-organoid 60-second spike raster in `rasters_fig1.npz` (`tum_t`, `tum_ch`) comes exclusively from the **public CC BY 4.0 TU Munich FinalSpark dataset** (`Zenodo 10.5281/zenodo.22755004`, Itatani & Zavaglia, 2026, organoid `fs426-org2`).
 - Every file in `v3_tables/` is a **100% synthetic simulation output** exported directly from the frozen v3 confirmatory job archives.
 
@@ -25,7 +25,7 @@ All JSON, NPZ, CSV, and CSV.GZ files in this directory are exported from the fro
   - `exp3_organoids_60m.csv`, `exp3_traces_60m.csv`, `exp3b_organoids_180m.csv`, `exp3b_traces_180m.csv`
   - `exp4_chips.csv`, `exp4_companions.csv`, `exp4_events.csv.gz` (36,000 events)
   - `exp5_chips.csv` (exact integer numerators/denominators + float64), `exp5_trials.csv.gz` (9,000 online trials & 60 s frozen retention probes)
-- **Calibration & hold-out:** `card.json`, `stage2ab_bracket.json`, `stage2c_holdout.json`, `tum_targets.json`, `evoked.json`, `fs437_summary.json`, `rasters_fig1.npz`
+- **Calibration & hold-out:** `card.json`, `stage2ab_bracket.json`, `stage2c_holdout.json`, `tum_targets.json`, `fs437_summary.json`, `rasters_fig1.npz`
 - **Legacy v1 failure baselines:** `drift.json`, `drift_multiplicative.json`, `takeover_results.json`
 - **Archived earlier Track V & robotics benchmarks (Supplementary Section S2 & Fig. S1):** `tier1_b2.json`, `tier1_traces_60m.json`, `tier2_opt1.json`, `tier2_pre3b.json`, `stage2b2.json`, `app1_confirm.json`, `app1_asimov_adapt.json`, `app2_confirm.json`, `app2_ssa_push.json`, `app4a_cartpole.json`, `app4a_drift_10m.json`, `app4b_vestibular.json`, `seed11_traj.json`, `classical_baseline.json`
 - **Complete Track V transparency ledger (all 38 `V-*` entries):** `track_v_ledger.json`

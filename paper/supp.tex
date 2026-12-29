@@ -1,10 +1,9 @@
 \documentclass[10pt,letterpaper]{article}
 
-\usepackage[top=0.8in,bottom=0.8in,left=0.82in,right=0.82in]{geometry}
+\usepackage[top=0.8in,bottom=0.8in,left=0.82in,right=0.82in,headheight=19pt]{geometry}
 \usepackage{mathpazo}
 \usepackage[scaled=0.92]{helvet}
 \usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
 \usepackage{microtype}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
@@ -158,13 +157,13 @@ with $g_{n,\text{thr}} = 0.05766\text{ nS}$, $\tau_d = 500\text{ ms}$, $\tau_{\t
 \subsection{Virtual FinalSpark MEA (\texttt{fs8\_v2}): Terminal-Free \texttt{axon\_p} and Detection Physics}
 Each well sits on 8 electrodes arranged in a $3\times 4$ grid omitting corners ($2\text{--}4\text{--}2$, $200\text{ }\mu\text{m}$ pitch, $z = 0$). For each electrode $c$ and neuron $i$, the effective stimulation distance $d^{\text{axon}}_{c,i}$ is the minimum Euclidean distance from electrode $c$ to either neuron $i$'s soma or any outgoing straight-line axonal segment $(\mathbf{x}_i, \mathbf{x}_j)$ truncated $40\text{ }\mu\text{m}$ before postsynaptic soma $\mathbf{x}_j$ ($t \in [0, \max(0, (L_{ij} - 40\text{ }\mu\text{m})/L_{ij})]$). For inhibitory neurons, effective distance is divided by $\text{inh\_reach\_scale} = 0.55$. A biphasic pulse of charge $Q$ recruits neuron $i$ probabilistically via a logistic function of $d^{\text{axon}}_{c,i}$ with characteristic reach $\lambda_{\text{axon}} = 19.2\text{ }\mu\text{m}$ and softness $0.25$, followed by $2.0\text{ ms}$ recording blanking.
 
-Extracellular spike detection assigns each neuron a log-normal somatic amplitude $A_{0,i} = 98\,\exp(0.5\,\mathcal{N}(0,1))\text{ }\mu\text{V}$, attenuated at electrode $c$ by $A_{c,i} = A_{0,i}[1 + (d_{c,i}/50\text{ }\mu\text{m})^2]^{-3/2}$ (zeroed below $10\text{ }\mu\text{V}$). Spikes crossing $6\sigma_{\text{noise}} = 30\text{ }\mu\text{V}$ ($\sigma_{\text{noise}} = 5\text{ }\mu\text{V}$) pass through FinalSpark's empirical $3.0\text{ ms}$ detector dead time, retaining $50\%$ of events occurring within $3.0\text{ ms}$ of a previously kept spike on the same channel.
+Extracellular spike detection assigns each neuron a log-normal somatic amplitude $A_{0,i} = 98\,\exp(0.5\,\mathcal{N}(0,1))\text{ }\mu\text{V}$, attenuated at electrode $c$ by $A_{c,i} = A_{0,i}[1 + (d_{c,i}/50\text{ }\mu\text{m})^2]^{-3/2}$ (zeroed below $10\text{ }\mu\text{V}$). On each substep, amplitudes from all spiking neurons in the well are summed per channel, combined with independent per-step Gaussian noise ($\sigma_{\text{noise}} = 5\text{ }\mu\text{V}$), and compared against the $6\sigma_{\text{noise}} = 30\text{ }\mu\text{V}$ threshold (ignoring blanked substeps). Threshold crossings then pass through FinalSpark's empirical $3.0\text{ ms}$ detector dead time, retaining $50\%$ of events occurring within $3.0\text{ ms}$ of a previously kept spike on the same channel.
 
 \subsection{Stabilized Reversed Plasticity (\texttt{rev\_mir\_05}) and Synaptic-Class Targeting}
 Excitatory-output plasticity acts on a selectable synaptic subset $\mathcal{S}_{\text{target}} \subseteq \mathcal{S}_{\text{exc}} = \{(i,j): i \in \mathcal{E}\}$ controlled by \texttt{exc\_target}: $\mathcal{S}_{\text{all}} = \mathcal{S}_{\text{exc}}$ (both E$\rightarrow$E [$\approx 80\%$] and E$\rightarrow$I [$\approx 20\%$], default in the full model), $\mathcal{S}_{\text{ee}} = \{(i,j): i \in \mathcal{E}, j \in \mathcal{E}\}$ (E$\rightarrow$E-only ablation), or $\mathcal{S}_{\text{ei}} = \{(i,j): i \in \mathcal{E}, j \in \mathcal{I}\}$ (E$\rightarrow$I-only ablation). For $(i,j) \in \mathcal{S}_{\text{target}}$, dimensionless reversed additive pair-STDP increments are scaled into physical conductance units by $w_{\max} = 20.0\text{ nS}$, combined with postsynaptic cubic heterosynaptic pull and batched passive forgetting every $k_{\text{forget}} = 20$ substeps ($10\text{ ms}$):
 \begin{align}
 \Delta w^{\text{STDP}}_{ij} &= w_{\max}\bigl(-A_+ x_{\text{pre},i} s_j + A_- y_{\text{post},j} s_i\bigr), \\
-\Delta w^{\text{forget}}_{ij} &= -\frac{k_{\text{forget}}\Delta t}{\tau_{\text{forget}}}(w_{ij} - w_{0,ij}) \quad (\text{every } 20\text{ substeps}), \\
+\Delta w^{\text{forget}}_{ij} &= (w_{0,ij} - w_{ij})\Bigl[1 - \Bigl(1 - \frac{\Delta t}{\tau_{\text{forget}}}\Bigr)^{k_{\text{forget}}}\Bigr] \quad (\text{every } k_{\text{forget}} = 20\text{ substeps}), \\
 \Delta w^{\text{het}}_{ij} &= -\min\!\left(1, \beta z_j^3\right)(w_{ij} - w_{0,ij}) \cdot s_j,
 \end{align}
 with weights clamped to $[0, w_{\max}]$ after updates, where $A_+ = 0.012 \times 0.05 = 6.0\times 10^{-4}$ ($w_{\max}A_+ = 0.012\text{ nS}$), $A_- = 0.010 \times 0.05 = 5.0\times 10^{-4}$ ($w_{\max}A_- = 0.010\text{ nS}$), $\tau_+ = \tau_- = 20\text{ ms}$, $\tau_{\text{forget}} = 2{,}700\text{ s}$, $\beta = 10^{-3}$, and $z_j$ decays with $\tau_z = 33.7\text{ ms}$ and increments by $1$ per postsynaptic spike. For the integral-matched conventional STDP control (\texttt{conv\_stdp} in Experiment~2), the timing window is reflected to non-reversed sign with swapped amplitudes ($A_+^{\text{conv}} = 5.0\times 10^{-4}$, $A_-^{\text{conv}} = 6.0\times 10^{-4}$):
@@ -233,13 +232,13 @@ Table~\ref{tab:s4_card19} reports all 19 scored rows of the biophysical calibrat
 \section{Provenance, Deviations, Inferential Statistics, and Weight Summaries}
 
 \subsection{Provenance and Execution Deviations Audit (Table~S5)}
-Table~\ref{tab:s5_deviations} documents exact git revisions, GPU/software stacks, hardware-execution events, and statistical-rescoring updates across all 366 confirmatory Track~V v3 experiment jobs (plus 20 map jobs; 436 total raw job artifacts).
+Table~\ref{tab:s5_deviations} documents exact git revisions, GPU/software stacks, hardware-execution events, and statistical-rescoring updates across all 366 Track~V v3 experiment jobs (360 main jobs + 6 exploratory 3-hour extension jobs, plus 20 map jobs; 436 total raw job artifacts).
 
 \input{table_s5_deviations.tex}
 
 \clearpage
-\subsection{Complete Unrounded Inferential Statistics (Table~S6)}
-Table~\ref{tab:s6_v3_stats} lists every primary and secondary inferential contrast across Experiments~1, 2, 4, and 5 without $p$-value underflow. Every entry is independently reproduced with 0 discrepancies directly from the archived raw event and trial tables (\texttt{data/v3\_tables/}) by \texttt{scripts/recompute\_v3\_stats.py}.
+\subsection{Selected Inferential Statistics and Complete Equivalence Tests (Tables~S6--S7)}
+Table~\ref{tab:s6_v3_stats} provides a selected summary of primary and key secondary two-sided paired difference tests across Experiments~1, 2, 4, and 5 (rounded for display), and Table~\ref{tab:s6b_tost} lists all six Experiment~4 two one-sided TOST equivalence tests separately. The complete machine-readable JSON archives (\texttt{data/exp\{1,2,4,5\}\_*.json}) contain all 230 paired test records, 64 Holm-adjusted values, and 6 TOST results in full floating-point precision. Every inferential record across Experiments~1, 2, 4, and 5 is independently recomputed with 0 discrepancies directly from the archived raw event and trial tables (\texttt{data/v3\_tables/}) by \texttt{scripts/recompute\_v3\_stats.py}, which also verifies exported Experiment~3/3B pass tallies and trace summaries.
 
 \input{table_s6_v3_stats.tex}
 

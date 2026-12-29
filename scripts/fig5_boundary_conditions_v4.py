@@ -10,7 +10,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.gridspec import GridSpec
 
-from common_style import DATA, PAL, ci95, clean_axes, load_json, panel_label, save_fig, setup_style, sig_bracket
+from common_style import DATA, PAL, assert_points_in_bounds, ci95, clean_axes, load_json, panel_label, save_fig, setup_style, sig_bracket
 
 
 def read_exp4_chips() -> list[dict]:
@@ -48,12 +48,15 @@ def main() -> None:
     xa = np.arange(len(cond_keys))
     rng = np.random.default_rng(23)
 
+    pts_5ax, pts_5ay = [], []
     for i, (k, lbl, col) in enumerate(cond_keys):
         ys = np.array([float(r[k]) for r in late_dec_rows], float)
         ax_a.bar(i, ys.mean(), width=0.58, color=col, alpha=0.84, edgecolor="none",
                  yerr=ci95(ys), capsize=1.8, error_kw=dict(lw=0.8, ecolor=PAL["ink"]), zorder=3)
-        ax_a.scatter(np.full(len(ys), i) + rng.uniform(-0.10, 0.10, len(ys)), ys,
-                     s=8, color=PAL["ink"], alpha=0.40, linewidths=0, zorder=4)
+        jx = np.full(len(ys), i) + rng.uniform(-0.10, 0.10, len(ys))
+        pts_5ax.extend(jx.tolist())
+        pts_5ay.extend(ys.tolist())
+        ax_a.scatter(jx, ys, s=8, color=PAL["ink"], alpha=0.40, linewidths=0, zorder=4)
 
     ax_a.axvline(3.5, color="#D8DEE6", lw=0.8, ls=":")
     sig_bracket(ax_a, 0, 1, 3.66, 0.10, "Local adapt. (12/12)", fontsize=5.1, color=PAL["twin"])
@@ -62,11 +65,12 @@ def main() -> None:
     ax_a.set_xticks(xa)
     ax_a.set_xticklabels([c[1] for c in cond_keys], fontsize=5.3)
     ax_a.set_xlim(-0.58, 5.58)
-    ax_a.set_ylim(0, 4.35)
+    ax_a.set_ylim(0, max(4.35, max(pts_5ay) + 0.15))
     ax_a.set_yticks([0, 1, 2, 3, 4])
     ax_a.set_ylabel("Target-site spikes / event", fontsize=7.0)
     ax_a.set_title("Exp 4: Same-stimulus replies (late)", loc="left")
     clean_axes(ax_a)
+    assert_points_in_bounds(ax_a, pts_5ax, pts_5ay, "Fig5A")
     panel_label(ax_a, "A", x=-0.18, y=1.08)
 
     # Panel B (Exp 4): Equivalence bounds & regularity
@@ -166,18 +170,22 @@ def main() -> None:
     cis_acc = [ci95(np.asarray(bm[m]["per_chip_rev_late_acc"]) * 100.0) for m in modes]
     ax_d1.bar(xd, vals_acc, width=0.58, color=m_cols, alpha=0.86, yerr=cis_acc, capsize=1.6,
               error_kw=dict(lw=0.75, ecolor=PAL["ink"]), zorder=3)
+    pts_d1x, pts_d1y = [], []
     for i, m in enumerate(modes):
         ys = np.asarray(bm[m]["per_chip_rev_late_acc"]) * 100.0
-        ax_d1.scatter(np.full(len(ys), i) + rng.uniform(-0.10, 0.10, len(ys)), ys,
-                      s=6.5, color=PAL["ink"], alpha=0.38, linewidths=0, zorder=4)
-    sig_bracket(ax_d1, 0, 1, 75.5, 2.0, "No gap (p=0.57)", fontsize=4.8, color=PAL["muted"])
-    sig_bracket(ax_d1, 0, 3, 84.5, 2.0, "Beats controls", fontsize=4.9, color=PAL["twin"])
+        jx = np.full(len(ys), i) + rng.uniform(-0.10, 0.10, len(ys))
+        pts_d1x.extend(jx.tolist())
+        pts_d1y.extend(ys.tolist())
+        ax_d1.scatter(jx, ys, s=6.5, color=PAL["ink"], alpha=0.38, linewidths=0, zorder=4)
+    sig_bracket(ax_d1, 0, 1, 75.5, 2.0, "No gain (p=0.57)", fontsize=4.75, color=PAL["muted"])
+    sig_bracket(ax_d1, 0, 3, 85.0, 2.0, "Beats controls", fontsize=4.85, color=PAL["twin"])
 
-    ax_d1.set_ylim(34, 95)
+    ax_d1.set_ylim(min(34.0, min(pts_d1y) - 3.0), max(96.0, max(pts_d1y) + 22.0))
     ax_d1.set_yticks([40, 60, 80])
-    ax_d1.set_ylabel("Reversal (%)", fontsize=6.4)
-    ax_d1.set_title("Reversal & 60 s frozen memory", loc="left")
+    ax_d1.set_ylabel("Late rev. (%)", fontsize=6.4)
+    ax_d1.set_title("Primary late rev. & 60 s mem. (sec.)", loc="left")
     clean_axes(ax_d1)
+    assert_points_in_bounds(ax_d1, pts_d1x, pts_d1y, "Fig5D_top")
     plt.setp(ax_d1.get_xticklabels(), visible=False)
     ax_d1.tick_params(axis="x", length=0)
 
@@ -186,19 +194,26 @@ def main() -> None:
     cis_z = [ci95(bm[m]["per_chip_rev_ret_z"]) for m in modes]
     ax_d2.bar(xd, vals_z, width=0.58, color=m_cols, alpha=0.86, yerr=cis_z, capsize=1.6,
               error_kw=dict(lw=0.75, ecolor=PAL["ink"]), zorder=3)
+    pts_d2x, pts_d2y = [], []
     for i, m in enumerate(modes):
         ys = np.asarray(bm[m]["per_chip_rev_ret_z"], float)
-        ax_d2.scatter(np.full(len(ys), i) + rng.uniform(-0.10, 0.10, len(ys)), ys,
-                      s=6.5, color=PAL["ink"], alpha=0.38, linewidths=0, zorder=4)
-    sig_bracket(ax_d2, 0, 2, 0.212, 0.015, "11/12 vs. frozen", fontsize=4.8, color=PAL["twin"])
+        jx = np.full(len(ys), i) + rng.uniform(-0.10, 0.10, len(ys))
+        pts_d2x.extend(jx.tolist())
+        pts_d2y.extend(ys.tolist())
+        ax_d2.scatter(jx, ys, s=6.5, color=PAL["ink"], alpha=0.38, linewidths=0, zorder=4)
+    brk_y = max(max(pts_d2y) + 0.015, 0.295)
+    sig_bracket(ax_d2, 0, 2, brk_y, 0.018, "11/12 vs. frozen", fontsize=4.8, color=PAL["twin"])
 
     ax_d2.set_xticks(xd)
     ax_d2.set_xticklabels(short_m, fontsize=5.6)
-    ax_d2.set_ylim(-0.08, 0.29)
-    ax_d2.set_yticks([0.0, 0.10, 0.20])
+    ylo_d2 = min(-0.24, min(pts_d2y) - 0.03)
+    yhi_d2 = max(0.39, brk_y + 0.09)
+    ax_d2.set_ylim(ylo_d2, yhi_d2)
+    ax_d2.set_yticks([-0.2, 0.0, 0.2])
     ax_d2.set_ylabel("60 s mem. (z)", fontsize=6.4)
     ax_d2.set_xlabel("Matched 500 trains (first 4 arms)")
     clean_axes(ax_d2)
+    assert_points_in_bounds(ax_d2, pts_d2x, pts_d2y, "Fig5D_bot")
     panel_label(ax_d1, "D", x=-0.24, y=1.16)
 
     save_fig(fig, "fig5_boundary_conditions_v4")

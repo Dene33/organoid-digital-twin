@@ -8,7 +8,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.gridspec import GridSpec
 
-from common_style import DATA, PAL, ci95, clean_axes, load_json, panel_label, save_fig, setup_style
+from common_style import DATA, PAL, assert_points_in_bounds, ci95, clean_axes, load_json, panel_label, save_fig, setup_style
 
 
 def read_chips() -> list[dict]:
@@ -34,23 +34,32 @@ def main() -> None:
     ax_a = fig.add_subplot(gs[0, 0])
     xs = np.arange(len(arms))
 
-    ax_a.axhspan(0.05, 0.50, facecolor="#FDF2F0", alpha=0.75, zorder=0)
-    ax_a.axhline(0.50, color=PAL["muted"], lw=0.85, ls="--", zorder=1)
-    ax_a.text(6.45, 0.85, "Adaptation (rare > frequent)", ha="right", va="top",
-              fontsize=5.2, fontweight="bold", color=PAL["twin"])
-    ax_a.text(-0.42, 0.19, "Direction reversed (repetition boost):\nStandard STDP (0.68); Exc→Inh only (0.82/0.87)",
-              ha="left", va="top", fontsize=4.65, style="italic", color=PAL["v1"])
-
     by_arm_po = {a: [] for a in arms}
     for r in chips:
         by_arm_po[r["arm"]].append(float(r["po_auc_a7"]))
 
+    all_on_a = np.concatenate([np.asarray(ba[a]["per_chip_on_auc_a7"], float) for a in arms])
+    lo_a = min(all_on_a.min(), min(np.mean(by_arm_po[a]) - ci95(by_arm_po[a]) for a in arms))
+    hi_a = max(all_on_a.max(), max(np.mean(by_arm_po[a]) + ci95(by_arm_po[a]) for a in arms))
+    ylo_a = min(-0.02, lo_a - 0.03)
+    yhi_a = max(0.89, hi_a + 0.06)
+
+    ax_a.axhspan(ylo_a, 0.50, facecolor="#FDF2F0", alpha=0.75, zorder=0)
+    ax_a.axhline(0.50, color=PAL["muted"], lw=0.85, ls="--", zorder=1)
+    ax_a.text(6.45, yhi_a - 0.02, "Adaptation (rare > frequent)", ha="right", va="top",
+              fontsize=5.2, fontweight="bold", color=PAL["twin"])
+    ax_a.text(-0.42, 0.16, "Direction reversed (repetition boost):\nStandard STDP (0.68); Exc→Inh only (0.82/0.87)",
+              ha="left", va="top", fontsize=4.65, style="italic", color=PAL["v1"])
+
     rng = np.random.default_rng(19)
+    pts_ax, pts_ay = [], []
     for i, a in enumerate(arms):
         on_ys = np.asarray(ba[a]["per_chip_on_auc_a7"], float)
         po_ys = np.asarray(by_arm_po[a], float)
-        ax_a.scatter(np.full(len(on_ys), i - 0.14) + rng.uniform(-0.05, 0.05, len(on_ys)), on_ys,
-                     s=8, color=a_cols[i], alpha=0.45, linewidths=0, zorder=3)
+        jx = np.full(len(on_ys), i - 0.14) + rng.uniform(-0.05, 0.05, len(on_ys))
+        pts_ax.extend(jx.tolist())
+        pts_ay.extend(on_ys.tolist())
+        ax_a.scatter(jx, on_ys, s=8, color=a_cols[i], alpha=0.45, linewidths=0, zorder=3)
         ax_a.errorbar(i - 0.14, on_ys.mean(), yerr=ci95(on_ys), fmt="o", ms=4.5, color=a_cols[i],
                       ecolor=PAL["ink"], elinewidth=0.85, capsize=1.8,
                       markeredgecolor=PAL["white"], markeredgewidth=0.5, zorder=5)
@@ -60,16 +69,17 @@ def main() -> None:
 
     h_on = plt.Line2D([0], [0], marker="o", ls="", ms=4.5, color=PAL["ink"], label="Online (late stream)")
     h_po = plt.Line2D([0], [0], marker="s", ls="", ms=4.1, color=PAL["white"], mec=PAL["ink"], mew=0.9, label="After 30 s frozen rest")
-    ax_a.legend(handles=[h_on, h_po], loc="lower left", bbox_to_anchor=(0.0, 0.25), fontsize=4.9)
+    ax_a.legend(handles=[h_on, h_po], loc="lower left", bbox_to_anchor=(0.0, 0.24), fontsize=4.9)
 
     ax_a.set_xticks(xs)
     ax_a.set_xticklabels(a_lbls, fontsize=5.4)
     ax_a.set_xlim(-0.55, 6.55)
-    ax_a.set_ylim(0.05, 0.88)
-    ax_a.set_yticks([0.1, 0.3, 0.5, 0.7])
+    ax_a.set_ylim(ylo_a, yhi_a)
+    ax_a.set_yticks([0.0, 0.25, 0.50, 0.75])
     ax_a.set_ylabel("Novelty score (ROC-AUC)", fontsize=7.0)
     ax_a.set_title("7-arm plasticity dissection (12 chips)", loc="left")
     clean_axes(ax_a)
+    assert_points_in_bounds(ax_a, pts_ax, pts_ay, "Fig4A")
     panel_label(ax_a, "A", x=-0.18, y=1.08)
 
     # Panel B: Paired contrasts forest plot
@@ -150,13 +160,13 @@ def main() -> None:
         by_arm_on[r["arm"]].append(float(r["on_auc_a7"]))
 
     label_offsets = {
-        "ee_only": (0.04, 0.060, "center"),
-        "full": (0.20, 0.055, "left"),
-        "stdp_only": (0.22, -0.050, "left"),
-        "scaling_only": (0.14, 0.040, "left"),
-        "frozen": (0.12, -0.048, "left"),
-        "conv_stdp": (-0.12, -0.055, "right"),
-        "ei_only": (-0.06, 0.070, "right"),
+        "ee_only": (0.05, 0.085, "center"),
+        "full": (0.28, 0.062, "left"),
+        "stdp_only": (0.30, -0.042, "left"),
+        "scaling_only": (0.28, 0.036, "left"),
+        "frozen": (0.24, -0.048, "left"),
+        "conv_stdp": (-0.02, -0.095, "center"),
+        "ei_only": (0.05, 0.140, "center"),
     }
     clean_names = {
         "ee_only": "Exc→Exc only",
@@ -165,29 +175,37 @@ def main() -> None:
         "scaling_only": "Brake only",
         "frozen": "Frozen",
         "conv_stdp": "Standard STDP",
-        "ei_only": "Exc→Inh only\n(disinhibited)",
+        "ei_only": "Exc→Inh only\n(elevated rate)",
     }
 
+    pts_dx, pts_dy = [], []
     for i, a in enumerate(arms):
         rx = np.asarray(by_arm_rr[a], float)
         ry = np.asarray(by_arm_on[a], float)
+        pts_dx.extend(rx.tolist())
+        pts_dy.extend(ry.tolist())
         ax_d.scatter(rx, ry, s=9, color=a_cols[i], alpha=0.34, linewidths=0, zorder=2)
         mx, my = rx.mean(), ry.mean()
         ax_d.errorbar(mx, my, xerr=ci95(rx), yerr=ci95(ry), fmt="o", ms=5.2, color=a_cols[i],
                       ecolor=PAL["ink"], elinewidth=0.85, capsize=1.8,
                       markeredgecolor=PAL["white"], markeredgewidth=0.55, zorder=5)
         ox, oy, ha = label_offsets[a]
-        ax_d.text(mx + ox, my + oy, clean_names[a], fontsize=5.15, fontweight="bold",
+        ax_d.text(mx + ox, my + oy, clean_names[a], fontsize=5.0, fontweight="bold",
                   color=a_cols[i], ha=ha, va="center")
 
-    ax_d.set_xlim(1.35, 3.85)
-    ax_d.set_ylim(0.08, 0.83)
-    ax_d.set_xticks([1.5, 2.0, 2.5, 3.0, 3.5])
-    ax_d.set_yticks([0.1, 0.3, 0.5, 0.7])
+    xlo_d = min(1.35, min(pts_dx) - 0.15)
+    xhi_d = max(4.85, max(pts_dx) + 0.18)
+    ylo_d = min(-0.03, min(pts_dy) - 0.03)
+    yhi_d = max(0.86, max(pts_dy) + 0.07)
+    ax_d.set_xlim(xlo_d, xhi_d)
+    ax_d.set_ylim(ylo_d, yhi_d)
+    ax_d.set_xticks([1.5, 2.5, 3.5, 4.5])
+    ax_d.set_yticks([0.0, 0.25, 0.50, 0.75])
     ax_d.set_xlabel("End firing rate (× rest)")
     ax_d.set_ylabel("Online novelty score", fontsize=7.0)
     ax_d.set_title("Stability vs. discrimination push–pull", loc="left")
     clean_axes(ax_d)
+    assert_points_in_bounds(ax_d, pts_dx, pts_dy, "Fig4D")
     panel_label(ax_d, "D", x=-0.20, y=1.08)
 
     save_fig(fig, "fig4_mechanistic_ablation_v4")

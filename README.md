@@ -4,7 +4,7 @@ Self-contained LaTeX manuscript, Supplementary Material, minimalist vector figur
 
 > **Stable Synaptic Plasticity and Causal Memory in Simulated Human Cortical Organoids**
 
-- **Frozen simulation engine & benchmark codebase:** [`Dene33/biocomputing`](https://github.com/Dene33/biocomputing) (frozen commit `d03b651`; advance specs `2ad8bfe`, 366 confirmatory experiment jobs at `98a28a7`)
+- **Frozen simulation engine & benchmark codebase:** [`Dene33/biocomputing`](https://github.com/Dene33/biocomputing) (frozen commit `d03b651`; advance specs `2ad8bfe`, 360 main + 6 exploratory = 366 experiment jobs at `98a28a7`)
 - **Manuscript & verification repository:** [`Dene33/organoid-digital-twin`](https://github.com/Dene33/organoid-digital-twin)
 
 ## Repository Structure
@@ -21,7 +21,7 @@ organoid-digital-twin/
 │   ├── table_s2_fs437.tex    # Auto-generated active vs. near-silent spontaneous comparison
 │   ├── table_s4_card19.tex   # Auto-generated 19-metric biophysical calibration card
 │   ├── table_s5_deviations.tex # Auto-generated provenance, hardware & statistical deviations audit
-│   └── table_s6_v3_stats.tex # Auto-generated unrounded inferential statistics (Exps 1, 2, 4, 5)
+│   └── table_s6_v3_stats.tex # Auto-generated selected summary of key contrasts + all 6 TOST tests (Exps 1, 2, 4, 5)
 ├── figures/
 │   ├── fig1_architecture_scorecard.{pdf,png}
 │   ├── fig2_endurance_v4.{pdf,png}
@@ -36,8 +36,8 @@ organoid-digital-twin/
 │   ├── fig_s1_embodied_benchmarks.py, fig_s2_weight_summaries.py
 │   ├── build_all_figures.py  # Rebuilds all 5 main figures + 2 Supplementary Figures
 │   ├── gen_supp_tables.py    # Regenerates Tables S1, S2, S4, S5, S6 directly from data/
-│   ├── recompute_v3_stats.py # Standalone CPU-only audit from raw event/trial CSVs (3,128 checks)
-│   └── verify_numbers.py     # Automated numerical, integrity, and jargon-leak audit
+│   ├── recompute_v3_stats.py # Standalone CPU-only verifier (recomputes Exps 1/2/4/5 stats & checks Exp 3/3B exported tallies/traces; 3,128 checks)
+│   └── verify_numbers.py     # Automated string/number, manifest SHA-256, scatter-bounds & jargon-leak audit
 ├── data/                     # Exported summary JSONs + raw synthetic event/trial tables (zero confidential raw data)
 │   ├── v3_manifest.json      # Exact SHA-256 hashes, git commits, hardware stacks & deviations
 │   └── v3_tables/            # 15 full-precision CSV / CSV.GZ tables (119,400 probe/event/trial rows)
@@ -48,8 +48,9 @@ organoid-digital-twin/
 ## Quick Reproduction (CPU-Only, Fully Self-Contained)
 
 ```bash
-# 1. Independently recompute all v3 inferential statistics directly from raw event/trial CSVs
-#    (checks 3,128 assertions including exact permutation Wilcoxon & exact rational sign-flips)
+# 1. Independently recompute Exps 1, 2, 4, 5 statistics from raw event/trial CSVs
+#    and verify Exp 3/3B exported pass tallies & trace summaries (3,128 assertions,
+#    including exact permutation Wilcoxon & exact rational sign-flips)
 python scripts/recompute_v3_stats.py
 
 # 2. Regenerate all 5 main figures + 2 Supplementary Figures (vector PDF + 300 DPI PNG)
@@ -68,8 +69,8 @@ tectonic -X compile paper/supp.tex
 
 ## Confidentiality & External Dependencies
 
-- **Zero confidential wetware recordings** are distributed in this repository. Only pooled aggregate calibration bands and medians derived from FinalSpark `fs369`/`fs437` recordings are included; the real-organoid raster in Figure 1B uses exclusively the public CC BY 4.0 TU Munich FinalSpark dataset ([Zenodo 10.5281/zenodo.22755004](https://doi.org/10.5281/zenodo.22755004), Itatani & Zavaglia, 2026). All 15 tables in `data/v3_tables/` are 100% synthetic simulation outputs.
-- All statistical recomputations, figure builds, table generation, and manuscript audits in this repository run purely on CPU with zero PyTorch, GPU, or robotics dependencies. Re-executing archived Asimov 1 MuJoCo episodes inside `Dene33/biocomputing` additionally requires Menlo Research's external `cyclotron` interface and reference policy (`policy.onnx`), which are not redistributed.
+- **Zero confidential wetware recordings** are distributed in this manuscript repository. Only pooled aggregate calibration bands and medians derived from FinalSpark `fs369`/`fs437` recordings are included here (`card.json`, `fs437_summary.json`); the real-organoid raster in Figure 1B uses exclusively the public CC BY 4.0 TU Munich FinalSpark dataset ([Zenodo 10.5281/zenodo.22755004](https://doi.org/10.5281/zenodo.22755004), Itatani & Zavaglia, 2026). All 15 tables in `data/v3_tables/` are 100% synthetic simulation outputs.
+- All statistical recomputations (Exps 1, 2, 4, 5 from raw event/trial CSVs; Exp 3/3B pass tallies and trace summaries from exported per-organoid/trace CSVs—not re-deriving baseline eligibility or CFP connectivity from spike trains), figure builds, table generation, and manuscript checks run purely on CPU with zero PyTorch, GPU, or robotics dependencies. Re-executing archived Asimov 1 MuJoCo episodes inside `Dene33/biocomputing` additionally requires Menlo Research's external `cyclotron` interface and reference policy (`policy.onnx`), which are not redistributed.
 
 ## Licenses
 

@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 from matplotlib.gridspec import GridSpec
 
-from common_style import PAL, ci95, clean_axes, load_json, panel_label, save_fig, setup_style, sig_bracket
+from common_style import PAL, assert_points_in_bounds, ci95, clean_axes, load_json, panel_label, save_fig, setup_style, sig_bracket
 
 
 def draw_schematic(ax) -> None:
@@ -105,6 +105,7 @@ def main() -> None:
     ax_b.set_ylabel("Rare − freq. (spikes/probe)", fontsize=7.0)
     ax_b.set_title("Memory at 60 s (12 fresh chips)", loc="left")
     clean_axes(ax_b)
+    assert_points_in_bounds(ax_b, np.repeat(xs, mat60.shape[1]), mat60.ravel(), "Fig3B")
     panel_label(ax_b, "B", x=-0.22, y=1.08)
 
     # Panel C: Paired contrasts at 60 s
@@ -189,11 +190,17 @@ def main() -> None:
              error_kw=dict(lw=0.75, ecolor=PAL["ink"]))
     ax_e.bar(x_e + w_e / 2, auc300, width=w_e, color=c_cols, alpha=0.45, edgecolor=c_cols, lw=0.8,
              yerr=ci300, capsize=1.6, error_kw=dict(lw=0.75, ecolor=PAL["ink"]))
-    ax_e.text(5.0, 0.40, "12/12 < 0.5\n(60 s & 5 m)", ha="center", va="bottom",
-              fontsize=4.9, fontweight="bold", color=PAL["real"])
+    e60_aucs = np.asarray(e1["by_delay"]["60"]["by_cond"]["E"]["per_chip_auc_all7"], float)
+    e300_aucs = np.asarray(e1["by_delay"]["300"]["by_cond"]["E"]["per_chip_auc_all7"], float)
+    n60_lt = int((e60_aucs < 0.5).sum())
+    n300_lt = int((e300_aucs < 0.5).sum())
+    ax_e.text(5.05, 0.40, f"{n60_lt}/{len(e60_aucs)} (60 s)\n{n300_lt}/{len(e300_aucs)} (5 m)\n< 0.5",
+              ha="center", va="bottom", fontsize=4.5, fontweight="bold", color=PAL["real"],
+              linespacing=1.1, bbox=dict(boxstyle="square,pad=0.06", fc=PAL["white"], ec="none", alpha=0.80))
 
     ax_e.set_xticks(x_e)
     ax_e.set_xticklabels(["A", "A*", "B", "C", "D", "E"], fontsize=6.5)
+    ax_e.set_xlim(-0.55, 5.70)
     ax_e.set_ylim(0.15, 0.78)
     ax_e.set_yticks([0.2, 0.35, 0.5, 0.65])
     ax_e.set_xlabel("Transplant condition")
