@@ -14,14 +14,14 @@ organoid-digital-twin/
 ├── paper/
 │   ├── main.tex              # Main preprint manuscript (eLife / bioRxiv style)
 │   ├── main.pdf              # Compiled main manuscript PDF
-│   ├── supp.tex              # Supplementary Material (Tables S1–S6, Eqs. S1–S15, Figs. S1–S2)
+│   ├── supp.tex              # Supplementary Material (Tables S1–S7, Eqs. S1–S15, Figs. S1–S2)
 │   ├── supp.pdf              # Compiled Supplementary Material PDF
 │   ├── refs.bib              # Verified bibliography (28 entries)
 │   ├── table_s1_ledger.tex   # Auto-generated full 38-entry Track V ledger (zero omissions)
 │   ├── table_s2_fs437.tex    # Auto-generated active vs. near-silent spontaneous comparison
 │   ├── table_s4_card19.tex   # Auto-generated 19-metric biophysical calibration card
 │   ├── table_s5_deviations.tex # Auto-generated provenance, hardware & statistical deviations audit
-│   └── table_s6_v3_stats.tex # Auto-generated selected summary of key contrasts + all 6 TOST tests (Exps 1, 2, 4, 5)
+│   └── table_s6_v3_stats.tex # Auto-generated Table S6 (47 key two-sided contrasts) & Table S7 (all 6 Exp 4 TOST tests)
 ├── figures/
 │   ├── fig1_architecture_scorecard.{pdf,png}
 │   ├── fig2_endurance_v4.{pdf,png}
@@ -31,13 +31,13 @@ organoid-digital-twin/
 │   ├── fig_s1_embodied_benchmarks.{pdf,png}
 │   └── fig_s2_weight_summaries.{pdf,png}
 ├── scripts/
-│   ├── common_style.py
+│   ├── common_style.py       # Shared minimalist styling & scatter-bounds assertions
 │   ├── fig1_architecture_scorecard.py ... fig5_boundary_conditions_v4.py
 │   ├── fig_s1_embodied_benchmarks.py, fig_s2_weight_summaries.py
-│   ├── build_all_figures.py  # Rebuilds all 5 main figures + 2 Supplementary Figures
-│   ├── gen_supp_tables.py    # Regenerates Tables S1, S2, S4, S5, S6 directly from data/
+│   ├── build_all_figures.py  # Rebuilds all 5 main figures + 2 Supplementary Figures (with bounds checks)
+│   ├── gen_supp_tables.py    # Regenerates Tables S1, S2, S4, S5, and S6–S7 directly from data/
 │   ├── recompute_v3_stats.py # Standalone CPU-only verifier (recomputes Exps 1/2/4/5 stats & checks Exp 3/3B exported tallies/traces; 3,128 checks)
-│   └── verify_numbers.py     # Automated string/number, manifest SHA-256, scatter-bounds & jargon-leak audit
+│   └── verify_numbers.py     # Automated string/number, manifest SHA-256 & jargon-leak audit
 ├── data/                     # Exported summary JSONs + raw synthetic event/trial tables (zero confidential raw data)
 │   ├── v3_manifest.json      # Exact SHA-256 hashes, git commits, hardware stacks & deviations
 │   └── v3_tables/            # 15 full-precision CSV / CSV.GZ tables (119,400 probe/event/trial rows)
@@ -56,7 +56,7 @@ python scripts/recompute_v3_stats.py
 # 2. Regenerate all 5 main figures + 2 Supplementary Figures (vector PDF + 300 DPI PNG)
 python scripts/build_all_figures.py
 
-# 3. Regenerate Supplementary Tables S1, S2, S4, S5, and S6 from frozen data/
+# 3. Regenerate Supplementary Tables S1, S2, S4, S5, and S6–S7 (S7 inside table_s6_v3_stats.tex)
 python scripts/gen_supp_tables.py
 
 # 4. Run the automated manuscript numerical & readability audit (exits 0 on 100% pass)
