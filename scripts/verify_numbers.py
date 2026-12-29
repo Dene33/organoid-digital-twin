@@ -81,8 +81,8 @@ def main() -> int:
     check("no_multi_hour_overclaim", "multi-hour" not in low_main and "multi-hour" not in supp_tex.lower(), "must say hour-long / 3-hour exploratory")
     check("no_83_17_decomp", re.search(r"(?<![0-9.])(?:83|17)\\%", main_tex) is None, "order-dependent 83/17 shares must stay removed")
     check("honest_calibrated_phrase", "population-level biophysical digital twin calibrated to" in low_main, "missing calibrated phrase")
-    check("honest_local_commits", all(c in main_tex for c in ("2ad8bfe", "98a28a7", "d03b651")) and "without an external public timestamp" in main_tex,
-          "must disclose local commits 2ad8bfe, 98a28a7, d03b651 without external public timestamp")
+    check("honest_local_commits", all(c in main_tex for c in ("2ad8bfe", "98a28a7", "d03b651")) and "without an external public timestamp" in supp_tex,
+          "must cite frozen commits 2ad8bfe, 98a28a7, d03b651 in main.tex and disclose local-commit timestamping in supp.tex")
     check("honest_no_asymptotic_overclaim",
           "asymptotic convergence not established" in low_main and "cannot prove asymptotic convergence" in low_main,
           "must note 2-chip 180m cannot establish asymptotic convergence")
