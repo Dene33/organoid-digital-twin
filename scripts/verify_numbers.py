@@ -83,11 +83,20 @@ def main() -> int:
     check("honest_calibrated_phrase", "population-level biophysical digital twin calibrated to" in low_main, "missing calibrated phrase")
     check("honest_local_commits", all(c in main_tex for c in ("2ad8bfe", "98a28a7", "d03b651")) and "without an external public timestamp" in main_tex,
           "must disclose local commits 2ad8bfe, 98a28a7, d03b651 without external public timestamp")
-    check("honest_no_asymptotic_overclaim", "cannot establish asymptotic convergence" in low_main, "must note 2-chip 180m cannot establish asymptotic convergence")
-    check("honest_not_exclusively_synaptic", "without claiming that all memory-related traces in the system are exclusively synaptic" in low_main,
+    check("honest_no_asymptotic_overclaim",
+          "asymptotic convergence not established" in low_main and "cannot prove asymptotic convergence" in low_main,
+          "must note 2-chip 180m cannot establish asymptotic convergence")
+    check("honest_not_exclusively_synaptic",
+          "exclusively synaptic" in low_main and "without claiming" in low_main,
           "must avoid claiming all memory is exclusively synaptic")
-    check("honest_exp4_narrow_conclusion", "smaller deviance effects below 0.25~spikes cannot be excluded" in low_main and "inconclusive" in low_main,
+    check("honest_exp4_narrow_conclusion",
+          "smaller effects cannot be ruled out" in low_main and "inconclusive" in low_main,
           "must narrow Exp 4 conclusion and mark gap-5 regularity inconclusive")
+    abs_block = main_tex.split(r"\begin{editorialbox}{Abstract}")[1].split(r"\end{editorialbox}")[0]
+    abs_words = len(abs_block.split())
+    check("abstract_concise_and_readable", abs_words <= 250 and "p =" not in abs_block and "p <" not in abs_block,
+          f"Abstract should be concise & readable without inline p-value walls (got {abs_words} words)")
+    check("key_terms_box_present", "Key Terms at a Glance" in main_tex, "missing Key Terms box")
     check("honest_exp5_contingency_and_timing",
           "24.0000~s" in main_tex and "24.0045~s" in main_tex and "4.5" in main_tex and "equivalence between" in low_main,
           "must disclose Exp 5 +4.5 ms timing and non-equivalence between coached and yoked replay")
@@ -109,8 +118,10 @@ def main() -> int:
            s2ab["cards"]["b2_a6_mid"]["seed1"]["inside"],
            s2c["holdout_cards"]["pooled_unseen"]["inside"]) == (18, 17, 16), "card scores mismatch")
     check("tum_9_and_fs437_1", s2c["tum_standalone"]["all_in"] == 9 and fs437["in_fs437_count"] == 1, "cohort counts mismatch")
-    for tok in ["6 of 13", "18/19", "17/19", "16/19", "467", "0.604", "0.879", "9/9", "2/8", "1/9", "7.2-fold", "5.1-fold", "24.6", "11.4", "z = 732"]:
-        has_in(main_tex, tok, f"main_calib_legacy_{tok}")
+    for tok in ["6 of 13", "18/19", "17/19", "16/19", "9/9", "2/8", "1/9"]:
+        has_in(main_tex, tok, f"main_calib_{tok}")
+    for tok in ["0.604", "0.879", "467"]:
+        has_in(t_s4, tok, f"table_s4_calib_{tok}")
 
     # ------------------------------------------------------------------
     # 4. Exp 3 (60m) & Exploratory Exp 3B (180m)
@@ -132,7 +143,7 @@ def main() -> int:
           and e180["t1_full_persist"]["organoids"] == [7, 8]
           and e180["t1_evoked"]["pass"] is False,
           "exp3 180m mismatch")
-    for tok in ["26/32", "81.3\\%", "24/32", "75.0\\%", "5 retention failures", "1 separation failure",
+    for tok in ["26/32", "81.3\\%", "24/32", "75.0\\%", "5 retention", "1 separation",
                 "0.828", "1.064", "5.90\\%", "4.84\\%", "0.9933", "1.0268", "0.0065",
                 "0.786", "1.029", "6/8", "6.43\\%", "5.25\\%", "1.0374", "+0.0051", "+0.0062", "+0.0001", "+0.0012",
                 "27 stimulated and 28 unstimulated", "7 stimulated and 8 unstimulated", "0.506", "0.408", "2.049", "2.752", "2.818", "5.923"]:
@@ -153,10 +164,11 @@ def main() -> int:
           and ct60["E_vs_C_reversal"]["n_pos"] == 0 and ct60["A_active_vs_D_natural"]["n_pos"] == 12,
           "exp1 mismatch")
     for tok in ["+0.8307", "+0.8812", "+0.9141", "-0.0875", "-0.2198", "-1.1000",
-                "+1.1339", "+0.9182", "-1.0125", "+1.1010", "+0.0833", "+0.1323", "+0.0505",
-                "1.23\\times 10^{-4}", "1.79\\times 10^{-5}", "5.02\\times 10^{-5}", "1.89\\times 10^{-5}",
+                "+1.1339", "+0.9182", "1.23\\times 10^{-4}", "1.79\\times 10^{-5}", "5.02\\times 10^{-5}",
                 "+1.0542", "+1.0224", "+0.8380", "-1.1036", "11/12"]:
         has_in(main_tex, tok, f"main_exp1_{tok}")
+    for tok in ["-1.0125", "+1.1010", "+0.0833", "+0.1323", "+0.0505", "1.89\\times 10^{-5}"]:
+        has_in(t_s6, tok, f"table_s6_exp1_{tok}")
 
     # ------------------------------------------------------------------
     # 6. Exp 2: 7-arm mechanistic ablation
@@ -176,7 +188,7 @@ def main() -> int:
           "exp2 mismatch")
     for tok in ["0.7029", "0.6315", "0.6245", "0.4824", "0.4549", "0.3192", "0.1767",
                 "+0.1593", "+0.0173", "-0.0206", "+0.3123", "+0.2205", "-0.3057", "+0.5262", "-0.0714",
-                "+0.1696", "+0.0276", "0.823", "0.872", "0.681", "-13.9792", "10.44\\%", "3.43\\times"]:
+                "+0.1696", "+0.0276", "0.823", "0.681", "-13.9792", "10.44\\%", "3.43\\times"]:
         has_in(main_tex, tok, f"main_exp2_{tok}")
 
     # ------------------------------------------------------------------

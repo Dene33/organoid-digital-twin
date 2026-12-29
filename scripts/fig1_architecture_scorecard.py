@@ -66,16 +66,16 @@ def draw_architecture(ax) -> None:
     # Right: 4 clean left-accented biophysical strips (zero heavy boxes, zero repo jargon)
     strips = [
         ("1. Three-cluster conductance network",
-         "AMPA, Mg$^{2+}$-NMDA, GABA$_A$, GABA$_B$ synapses\nShort-term plasticity and two-scale wiring",
+         "Fast & slow excitatory (AMPA/NMDA) and inhibitory\nsynapses with short-term plasticity",
          PAL["twin"]),
         ("2. Gated dendritic plateaus",
-         "25% excitatory cells sustain 0.8–2.0 s bursts\nShunted by GABA$_B$ to prevent seizures",
+         "25% of excitatory cells sustain 0.8–2.0 s bursts\nSlow inhibition shuts bursts off without seizures",
          PAL["gold"]),
-        ("3. Axon-of-passage MEA physics",
-         "Terminal-free recruitment (40 $\\mu$m pre-soma)\nDistance falloff and 3 ms detector dead time",
+        ("3. Passing-axon electrode physics",
+         "Stimulation stops 40 $\\mu$m before target cell bodies\nDistance falloff and 3 ms detector dead time",
          PAL["frozen"]),
-        ("4. Stabilized reversed plasticity",
-         "Adult-human reversed STDP + heterosynaptic pull\nSlow non-ratcheting inhibitory scaling",
+        ("4. Stabilized reversed learning",
+         "Adult-human reversed STDP + stabilizing pull\nSlow self-braking inhibition prevents runaway",
          PAL["real"]),
     ]
     bx, bw, bh = 4.30, 7.05, 1.32
@@ -223,8 +223,8 @@ def draw_scorecard(ax) -> None:
 
 def main() -> None:
     setup_style()
-    fig = plt.figure(figsize=(7.2, 7.1))
-    gs = GridSpec(2, 1, figure=fig, height_ratios=[1.0, 1.25], hspace=0.34)
+    fig = plt.figure(figsize=(7.2, 5.45))
+    gs = GridSpec(2, 1, figure=fig, height_ratios=[0.98, 1.12], hspace=0.33)
 
     gs_top = gs[0].subgridspec(1, 2, width_ratios=[1.26, 1.0], wspace=0.18)
     ax_a = fig.add_subplot(gs_top[0])
