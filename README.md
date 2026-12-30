@@ -4,8 +4,16 @@ Self-contained LaTeX manuscript, Supplementary Material, minimalist vector figur
 
 > **Stable Synaptic Plasticity and Causal Memory in Simulated Human Cortical Organoids**
 
+- **Project website:** [`dene33.github.io/organoid-digital-twin`](https://dene33.github.io/organoid-digital-twin/)
+- **7-minute explainer film:** [Watch on YouTube](https://youtu.be/bE9lq2xd47k)
 - **Frozen simulation engine & benchmark codebase:** [`Dene33/biocomputing`](https://github.com/Dene33/biocomputing) (frozen commit [`d03b651`](https://github.com/Dene33/biocomputing/tree/d03b651), tagged `v2.0-frozen`; advance specs `2ad8bfe`, 360 main + 6 exploratory = 366 experiment jobs at `98a28a7`)
 - **Manuscript & verification repository:** [`Dene33/organoid-digital-twin`](https://github.com/Dene33/organoid-digital-twin)
+
+## Explainer Video (7 Minutes)
+
+[![A Digital Twin of a Brain Organoid — Watch on YouTube](https://img.youtube.com/vi/bE9lq2xd47k/maxresdefault.jpg)](https://youtu.be/bE9lq2xd47k)
+
+*Click the preview above (or [open on YouTube](https://youtu.be/bE9lq2xd47k)) for a visual walkthrough covering the biophysical model, calibration against living organoids, and all five confirmatory in silico experiments.*
 
 ## Simulator Engine & Latest Model
 
@@ -19,6 +27,9 @@ This repository holds the self-contained manuscript, figures, raw synthetic data
 
 ```text
 organoid-digital-twin/
+├── index.html                # GitHub Pages project website (embedded video & interactive data visuals)
+├── assets/site-data.js       # Compact frozen JSON bundle powering interactive web visuals (31 KB)
+├── .nojekyll                 # Static GitHub Pages marker
 ├── paper/
 │   ├── main.tex              # Main preprint manuscript (eLife / bioRxiv style)
 │   ├── main.pdf              # Compiled main manuscript PDF
@@ -89,8 +100,8 @@ If you use the manuscript, synthetic verification tables, or companion simulator
   author       = {Denis Cera},
   title        = {Stable Synaptic Plasticity and Causal Memory in Simulated Human Cortical Organoids},
   year         = {2026},
-  howpublished = {Preprint (forthcoming on bioRxiv); manuscript and verification package at GitHub},
-  url          = {https://github.com/Dene33/organoid-digital-twin}
+  howpublished = {Preprint; manuscript and verification package at GitHub},
+  url          = {https://dene33.github.io/organoid-digital-twin/}
 }
 ```
 
