@@ -4,8 +4,16 @@ Self-contained LaTeX manuscript, Supplementary Material, minimalist vector figur
 
 > **Stable Synaptic Plasticity and Causal Memory in Simulated Human Cortical Organoids**
 
-- **Frozen simulation engine & benchmark codebase:** [`Dene33/biocomputing`](https://github.com/Dene33/biocomputing) (frozen commit `d03b651`; advance specs `2ad8bfe`, 360 main + 6 exploratory = 366 experiment jobs at `98a28a7`)
+- **Frozen simulation engine & benchmark codebase:** [`Dene33/biocomputing`](https://github.com/Dene33/biocomputing) (frozen commit [`d03b651`](https://github.com/Dene33/biocomputing/tree/d03b651), tagged `v2.0-frozen`; advance specs `2ad8bfe`, 360 main + 6 exploratory = 366 experiment jobs at `98a28a7`)
 - **Manuscript & verification repository:** [`Dene33/organoid-digital-twin`](https://github.com/Dene33/organoid-digital-twin)
+
+## Simulator Engine & Latest Model
+
+This repository holds the self-contained manuscript, figures, raw synthetic data, and CPU-only statistical verifier. To run new simulations or build your own *in silico* organoid experiments, use the companion open-source simulator engine in [`Dene33/biocomputing`](https://github.com/Dene33/biocomputing):
+
+- **Reusable simulator engine (`src/biocompute/`):** Deterministic PyTorch + fused Triton CUDA engine (`OrganoidV2`, with automatic CPU fallback) supporting 3D clustered conductance-based domes (AMPA, Mg²⁺-NMDA, GABA_A/GABA_B, STP, Layer-5 IB dendritic plateaus), customizable virtual MEAs (`MEA`), modular plasticity (`STDP` with `all`/`ee`/`ei` masks, `Heterosynaptic`, `InhibitoryScaling`), full state/weight checkpointing, and the `Biocomputer` closed-loop interface (`stimulate` + `step`).
+- **Latest calibrated model (`Digital Twin v2.0`):** The frozen FinalSpark-calibrated preset (`b2_a6_mid` + `fs8_v2` 8-electrode MEA + `rev_mir_05` reversed STDP & inhibitory scaling; exact parameters `ARM_PARAMS` / `PLAST_BASE` in `scripts/v3_common.py`, frozen at tag `v2.0-frozen`).
+- **Using it for your own research:** See the [Quickstart & Research Guide in `Dene33/biocomputing`](https://github.com/Dene33/biocomputing#3-quickstart--using-it-for-your-own-research) for a runnable Python snippet and recipes for customizing biology/plasticity, running causal weight transplants, plugging in custom closed-loop tasks, or recalibrating to your own MEA recordings.
 
 ## Repository Structure
 
@@ -72,7 +80,19 @@ tectonic -X compile paper/supp.tex
 - **Zero confidential wetware recordings** are distributed in this manuscript repository. Only pooled aggregate calibration bands and medians derived from FinalSpark `fs369`/`fs437` recordings are included here (`card.json`, `fs437_summary.json`); the real-organoid raster in Figure 1B uses exclusively the public CC BY 4.0 TU Munich FinalSpark dataset ([Zenodo 10.5281/zenodo.22755004](https://doi.org/10.5281/zenodo.22755004), Itatani & Zavaglia, 2026). All 15 tables in `data/v3_tables/` are 100% synthetic simulation outputs.
 - All statistical recomputations (Exps 1, 2, 4, 5 from raw event/trial CSVs; Exp 3/3B pass tallies and trace summaries from exported per-organoid/trace CSVs—not re-deriving baseline eligibility or CFP connectivity from spike trains), figure builds, table generation, and manuscript checks run purely on CPU with zero PyTorch, GPU, or robotics dependencies. Re-executing archived Asimov 1 MuJoCo episodes inside `Dene33/biocomputing` additionally requires Menlo Research's external `cyclotron` interface and reference policy (`policy.onnx`), which are not redistributed.
 
-## Licenses
+## Citation & Licenses
+
+If you use the manuscript, synthetic verification tables, or companion simulator engine, please cite:
+
+```bibtex
+@misc{cera2026organoidtwin,
+  author       = {Denis Cera},
+  title        = {Stable Synaptic Plasticity and Causal Memory in Simulated Human Cortical Organoids},
+  year         = {2026},
+  howpublished = {Preprint (forthcoming on bioRxiv); manuscript and verification package at GitHub},
+  url          = {https://github.com/Dene33/organoid-digital-twin}
+}
+```
 
 - Code (`scripts/`): [MIT License](LICENSE)
 - Manuscript & figures (`paper/`, `figures/`): [CC BY 4.0](LICENSE-PAPER)
