@@ -16,7 +16,7 @@ organoid-digital-twin/
 │   ├── main.pdf              # Compiled main manuscript PDF
 │   ├── supp.tex              # Supplementary Material (Tables S1–S7, Eqs. S1–S15, Figs. S1–S2)
 │   ├── supp.pdf              # Compiled Supplementary Material PDF
-│   ├── refs.bib              # Verified bibliography (28 entries)
+│   ├── refs.bib              # Verified bibliography (30 entries)
 │   ├── table_s1_ledger.tex   # Auto-generated full 38-entry Track V ledger (zero omissions)
 │   ├── table_s2_fs437.tex    # Auto-generated active vs. near-silent spontaneous comparison
 │   ├── table_s4_card19.tex   # Auto-generated 19-metric biophysical calibration card
