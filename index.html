@@ -284,24 +284,59 @@
       border-radius: 5px;
       color: var(--ink);
     }
-    .chev-links {
-      margin-top: 14px;
+    .link-pills {
+      margin-top: 22px;
       display: flex;
       justify-content: center;
       flex-wrap: wrap;
-      gap: 8px 24px;
-      font-size: 15px;
-      font-weight: 500;
+      gap: 10px;
     }
-    .chev-links a {
-      color: var(--accent);
+    .link-pill {
       display: inline-flex;
       align-items: center;
-      gap: 3px;
+      gap: 8px;
+      height: 40px;
+      padding: 0 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
     }
-    .chev-links a::after { content: "›"; font-size: 17px; line-height: 1; transition: transform 0.15s ease; }
-    .chev-links a:hover { text-decoration: none; color: var(--accent-dark); }
-    .chev-links a:hover::after { transform: translateX(3px); }
+    .link-pill svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      display: block;
+    }
+    .link-pill:hover {
+      text-decoration: none;
+      color: var(--accent);
+      border-color: rgba(13, 110, 122, 0.45);
+      background: #f6fbfb;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(13, 110, 122, 0.10);
+    }
+    .link-pill.repo {
+      background: #f5f7fa;
+      border-color: rgba(0, 0, 0, 0.11);
+    }
+    .link-pill.primary {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+      box-shadow: 0 4px 14px rgba(29, 29, 31, 0.18);
+    }
+    .link-pill.primary:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(13, 110, 122, 0.28);
+    }
 
     /* Compact Project Summary (between Hero video and KPIs) */
     .summary-block {
@@ -950,12 +985,27 @@
         <a href="https://github.com/Dene33" target="_blank" rel="noopener">GitHub</a> &middot;
         Frozen simulator commit <code>d03b651</code>
       </div>
-      <div class="chev-links">
-        <a href="paper/main.pdf" target="_blank" rel="noopener">Paper (PDF)</a>
-        <a href="paper/supp.pdf" target="_blank" rel="noopener">Supplement</a>
-        <a href="https://github.com/Dene33/biocomputing" target="_blank" rel="noopener">Simulator Code</a>
-        <a href="https://github.com/Dene33/organoid-digital-twin" target="_blank" rel="noopener">CPU Verifier</a>
-        <a href="#cite">BibTeX</a>
+      <div class="link-pills">
+        <a class="link-pill primary" href="paper/main.pdf" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/></svg>
+          Paper
+        </a>
+        <a class="link-pill" href="paper/supp.pdf" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg>
+          Supplement
+        </a>
+        <a class="link-pill repo" href="https://github.com/Dene33/biocomputing" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.27-.01-1.18-.02-2.14-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11.06 11.06 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.42.36.79 1.07.79 2.16 0 1.56-.01 2.82-.01 3.2 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          Simulator Code
+        </a>
+        <a class="link-pill repo" href="https://github.com/Dene33/organoid-digital-twin" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.27-.01-1.18-.02-2.14-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11.06 11.06 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.42.36.79 1.07.79 2.16 0 1.56-.01 2.82-.01 3.2 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          Paper &amp; Data
+        </a>
+        <a class="link-pill" href="#cite">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3a1 1 0 0 1 1 1v7a4 4 0 0 1-4 4"/><path d="M20 11h-4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3a1 1 0 0 1 1 1v7a4 4 0 0 1-4 4"/></svg>
+          BibTeX
+        </a>
       </div>
     </div>
   </div>
